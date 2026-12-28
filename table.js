@@ -2,7 +2,7 @@
 // Each table object has: role, code, people, you, status, act(a), rename(p), leave(). show(kind, data) tells the page what changed:
 //   'lobby' (people changed), 'game' (a new view of the game), 'status' (connection), 'ended' (a reason to go back).
 (function (root) {
-  const F = root.Flow, KINDS = Object.keys(root.Agility.DOGS), VERSION = 2; // raise VERSION when devices on the old and new releases can't play together
+  const F = root.Flow, KINDS = Object.keys(root.Agility.DOGS), VERSION = 3; // raise VERSION when devices on the old and new releases can't play together
   const AWAY = 15000, AWAY_REOPENED = 45000, MAX = 6;
   const token = () => [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join('');
   const person = m => ({ me: F.cleanName(m.me, 14) || 'Friend', dog: F.cleanName(m.dog, 12) || 'Dog', kind: KINDS.includes(m.kind) ? m.kind : KINDS[0] });

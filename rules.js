@@ -7,7 +7,7 @@
   const and = l => l.length > 1 ? `${l.slice(0, -1).join(', ')} and ${l[l.length - 1]}` : l[0];
   const tag = k => `<span class="ic ${k}">${icon(k)} ${ICONS[k][0]}</span>`;
   // A card written small: a coloured edge on its own side, its speed and its icons
-  const chip = code => `<span class="ru-chip ${code[0]}"><b>${code[0]}${code[1]}</b>${[...code.slice(2)].map(k => `<i class="${k}">${icon(k)}</i>`).join('')}</span>`;
+  const chip = code => code === 'X' ? '<span class="ru-chip x">Excited</span>' : `<span class="ru-chip ${code[0]}"><b>${code[0]}${code[1]}</b>${[...code.slice(2)].map(k => `<i class="${k}">${icon(k)}</i>`).join('')}</span>`;
   const fig = (body, caption = '') => `<figure class="ru-fig">${body}${caption && `<figcaption>${caption}</figcaption>`}</figure>`;
   const card = (code, kind, more = {}) => `<span class="ru-card" aria-hidden="true">${Cards.card({ ...A.card(code, 0), ...more }, { kind, tag: 'span' })}</span>`;
 
@@ -96,7 +96,7 @@
         <p>If a card has several icons, use them all. Two of the same count twice, except that two Speed icons don’t make your dog run on further after a jump.</p>`],
 
       ['Excited cards', `<p>An Excited card can’t be played. It just takes up room in your hand, so you have less to choose from.</p>
-        <div class="ru-two"><div><h4>How you get them</h4><ul><li>Each card you play after the ${['first', 'second', 'third', 'fourth', 'fifth'][min - 1]} on your go adds 1.</li><li>Each tunnel adds ${N.tunnelExcited}, unless you use a Nimble card.</li></ul><p>They go into your discard pile, so you won’t meet them until you next shuffle.</p></div>
+        <div class="ru-two"><div><h4>How you get them</h4><ul><li>Each card you play after the ${['first', 'second', 'third', 'fourth', 'fifth'][min - 1]} on your go adds 1.</li><li>Each tunnel adds ${N.tunnelExcited}, unless you use a Nimble card.</li>${Object.values(A.DOGS).map(d => [d.name, d.deck.split(' ').filter(c => c === 'X').length]).filter(x => x[1]).map(([name, n]) => `<li>The ${name} starts the season with ${n} already in its deck.</li>`).join('')}</ul><p>Cards you gain in a race go into your discard pile, so you won’t meet them until you next shuffle.</p></div>
         <div><h4>How you lose them</h4><ul><li>Each ${tag('C')} removes ${N.calmTrash} for good.</li><li>A refusal removes all the ones in your hand for good.</li><li>Discarding one at the end of your go clears it from your hand, but it stays in your deck.</li></ul></div></div>`],
 
       ['Refusals', `<p>A refusal is when your dog stops and won’t go on.</p>

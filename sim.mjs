@@ -19,7 +19,7 @@ export function season(kinds,N,plan=[0,1,2,3],styles){
 const [,,what='dogs',g='400',o='{}']=process.argv,G=+g,N={...A.NUMBERS,...JSON.parse(o)};
 const avg=(a)=>a.reduce((x,y)=>x+y,0)/a.length,f=(x,n=2)=>x.toFixed(n);
 export function dogs(G,N,plan){const st={};K.forEach(k=>st[k]={win:0,n:0,place:[[],[],[],[]],t:[[],[],[],[]],r:[[],[],[],[]],out:0,b:[],x:[]});let left=[];
- for(let s=0;s<G;s++){const ks=K.filter((_,i)=>i!==s%K.length); // one breed sits out
+ for(let s=0;s<G;s++){const ks=K.map(k=>[R(),k]).sort((a,b)=>a[0]-b[0]).slice(0,6).map(x=>x[1]); // six breeds race, the others sit out
   const q=season(ks,N,plan);const mx=Math.max(...q.pts),w=q.pts.filter(p=>p===mx).length;left.push(q.races.at(-1).left);
   ks.forEach((k,i)=>{const z=st[k];z.n++;if(q.pts[i]===mx)z.win+=1/w;q.races.forEach((r,j)=>{z.place[j].push(r.place[i]);z.t[j].push(r.ds[i].turns);z.r[j].push(r.ds[i].refusals);z.out+=r.ds[i].out});z.b.push(avg(q.races.map(r=>r.ds[i].bought))*q.races.length);z.x.push(A.allCards(q.races.at(-1).ds[i]).filter(c=>c.x).length)})}
  let out='';for(const k of K){const z=st[k],h=a=>a.filter(x=>x.length).map(x=>f(avg(x),1)).join('/');out+=`${k.padEnd(8)} wins ${f(100*z.win/z.n,1)}% (even 16.7)  place ${h(z.place)}  turns ${h(z.t)}  refusals ${z.r.filter(x=>x.length).map(x=>f(avg(x))).join('/')}  DQ/race ${f(z.out/z.n/z.place.filter(x=>x.length).length)}  bought/season ${f(avg(z.b),1)}  Excited at end ${f(avg(z.x),1)}\n`}
