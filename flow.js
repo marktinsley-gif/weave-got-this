@@ -60,6 +60,7 @@
   function resume(S) {
     S.plan = A.cleanPlan(S.plan) || [...A.SETS[0].plan]; // seasons saved before there was a choice of courses
     if (S.laid !== LAID) { S.laid = LAID; if (S.over) S.tape = null; else return startRace(S, S.race); }
+    for (const d of S.dogs) if (!d.n) d.wait = false; // seasons saved when a refusal on a seesaw left it untipped: a dog only waits in the go it got on
     run(S);
   }
   function finish(S) {

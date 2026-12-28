@@ -215,7 +215,7 @@
   // A refusal: the dog stays put, the go ends without buying, Excited cards in hand leave the deck, the rest are discarded.
   function refuse(d, N, rnd) {
     const removed = d.hand.filter(c => c.x).length;
-    d.discard.push(...d.hand.filter(c => !c.x)); d.hand = []; d.side = null; d.boost = d.zoom = d.free = d.extra = 0; d.bond = 0; d.credit = 0;
+    d.discard.push(...d.hand.filter(c => !c.x)); d.hand = []; d.side = null; d.wait = false; d.boost = d.zoom = d.free = d.extra = 0; d.bond = 0; d.credit = 0;
     d.refusals++; d.turns++; d.last = d.n; d.n = 0; refill(d, N, rnd);
     if (N.out && d.refusals >= N.out) d.out = true;
     return { removed };
