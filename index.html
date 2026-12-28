@@ -6,7 +6,7 @@
 <meta property="og:url" content="https://marktinsley-gif.github.io/weave-got-this/"><meta property="og:image" content="https://marktinsley-gif.github.io/weave-got-this/img/preview.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Three dogs wearing rosettes in front of agility equipment"><meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="img/icon-192.png"><link rel="apple-touch-icon" href="img/icon-192.png"><meta name="theme-color" content="#ffffff">
 <title>Weave Got This</title>
-<meta name="claude:search" content="Weave Got This, a playable dog agility card race in a pencil sketchbook style. The player enters their own name and their dog's name, picks one of eleven breeds, then races a season against five computer dogs, on a ready-made set of courses or their own choice from twenty-three, building a deck of cards on the way. Dogs' faces run a winding course of jumps, tunnels, weave poles, A-frames and seesaws. Prototype deck-building race game.">
+<meta name="claude:search" content="Weave Got This, a playable dog agility card race in a pencil sketchbook style. The player enters their own name and their dog's name, picks one of fourteen breeds, then races a season against five computer dogs, on a ready-made set of courses or their own choice from twenty-three, building a deck of cards on the way. Dogs' faces run a winding course of jumps, tunnels, weave poles, A-frames and seesaws. Prototype deck-building race game.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,500..800,100&family=Nunito+Sans:wght@400;600;800&display=swap">
 <link rel="stylesheet" href="game.css"><link rel="stylesheet" href="rules.css">
 </head><body>
@@ -46,6 +46,9 @@ const ABOUT = {
   dachs: 'Weaves like no other and shrugs off bends. Its short legs make jumps a struggle.',
   golden: 'Slow at first, but lives to please. It buys more than any other breed, and finishes the season strongly.',
   sheltie: 'A bit of everything and no real weakness. A good first dog for new players.',
+  bernese: 'Slow and unflappable. The calmest breed of all, so it can take long goes and clear up its Excited cards afterwards.',
+  dalmatian: 'Big strides. It starts with more 4s and 5s than any other breed, but not many icons.',
+  papillon: 'Tiny and quick to learn. It starts with only 9 cards, so the cards you buy turn up sooner, and so do the Excited ones.',
   cavapoo: 'Bouncy, fast and devoted, and nimble enough. Also a bit crazy: it has no Calm cards at all.' };
 const FIELDS = [['bends', 'Bends', [['on', 'Wrong side loses 1 space'], ['off', 'No effect']]], ['out', 'Disqualified at', [[3, '3 refusals'], [2, '2 refusals'], [0, 'Never']]], ['speedBoost', 'Speed icon adds', [1, 2]], ['calmTrash', 'Excited cards each Calm removes', [1, 2]], ['nimblePoles', 'Extra poles each Nimble passes', [0, 1, 2]], ['market', 'Cards on sale', [6, 8]], ['buying', 'Buying cards', [['on', 'After each go'], ['off', 'None']]]];
 // ---- names and screens ----

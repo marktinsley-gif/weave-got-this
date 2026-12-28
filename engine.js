@@ -27,6 +27,9 @@
     dachs: { name: 'Dachshund', short: 'Dachshund', icon: 'NB', deck: 'L1N L2NB L2 L3N L3 L2N R1NC R2N R2B R3NB R2N R4N' },
     golden: { name: 'Golden Retriever', short: 'Golden', icon: 'BC', deck: 'L1B L2B L2B L2 L3 L3 R1B R2B R2C R3 R3N R2' },
     sheltie: { name: 'Shetland Sheepdog', short: 'Sheltie', icon: 'SN', deck: 'L1C L2N L2B L3S L3N L3 R1B R2C R2N R3 R3S R4' },
+    bernese: { name: 'Bernese Mountain Dog', short: 'Bernese', icon: 'CB', deck: 'L1C L1C L2 L3 L2 L2B R1C R2C R2B R3 R2C R2' },
+    dalmatian: { name: 'Dalmatian', short: 'Dalmatian', icon: 'BN', deck: 'L2B L2N L4B L4 L5 L3 R2B R2N R4 R5 R3C R4' },
+    papillon: { name: 'Papillon', short: 'Papillon', icon: 'NB', deck: 'L1B L2N L2S L3 R1C R2N R2B R3 R2' },
     cavapoo: { name: 'Cavapoo', short: 'Cavapoo', icon: 'SB', deck: 'L1B L2N L2B L3S L4S L3 R1 R2N R3B R3S R4S R3' },
   };
   // Always on sale for 1 Bond each, left or right, and never run out: one plain card for each trait
@@ -250,7 +253,7 @@
   function closeShop(d) { d.credit = 0; d.got = 0; } // Bond you don't spend is lost
 
   // ---- computer player ----
-  const STYLE = { jack: { push: 3.5, bond: 1 }, collie: { push: 3.3, bond: 1 }, whippet: { push: 3, bond: 1 }, poodle: { push: 3.3, bond: 1 }, corgi: { push: 3.1, bond: 1 }, lab: { push: 3, bond: 1 }, springer: { push: 3.5, bond: 1 }, dachs: { push: 3.1, bond: 1 }, golden: { push: 3, bond: 1 }, sheltie: { push: 3.3, bond: 1 }, cavapoo: { push: 3.5, bond: 1 } };
+  const STYLE = { jack: { push: 3.5, bond: 1 }, collie: { push: 3.3, bond: 1 }, whippet: { push: 3, bond: 1 }, poodle: { push: 3.3, bond: 1 }, corgi: { push: 3.1, bond: 1 }, lab: { push: 3, bond: 1 }, springer: { push: 3.5, bond: 1 }, dachs: { push: 3.1, bond: 1 }, golden: { push: 3, bond: 1 }, sheltie: { push: 3.3, bond: 1 }, bernese: { push: 3, bond: 1 }, dalmatian: { push: 3.3, bond: 1 }, papillon: { push: 3.5, bond: 1 }, cavapoo: { push: 3.5, bond: 1 } };
   const styleOf = d => d.style || STYLE[d.kind];
   // What having b Bond to spend seems worth. Even 1 always buys something.
   const spend = (b, m) => m && b ? 1 + b * 1.2 : 0;

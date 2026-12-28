@@ -44,7 +44,7 @@
   function sections(N, x) {
     const { kind } = x, shop = N.buying === 'on', bends = N.bends === 'on', run = (race, a, b, codes, label) => strip(N, race, a, b, codes, label, kind);
     const min = N.minPlay, out = N.out, points = A.POINTS, costs = A.SHOP.map(c => c[0]), prices = `${Math.min(...costs)} to ${Math.max(...costs)}`;
-    const EX = '<b>Excited card</b>', deckSize = A.DOGS.collie.deck.split(' ').length, find = (race, t) => A.CELLS[race].findIndex(c => c.t === t);
+    const EX = '<b>Excited card</b>', deckSize = A.DOGS.collie.deck.split(' ').length, small = Object.values(A.DOGS).map(d => [d.short, d.deck.split(' ').length]).filter(x => x[1] !== deckSize).map(([name, n]) => ` (${n} for the ${name})`).join(''), find = (race, t) => A.CELLS[race].findIndex(c => c.t === t);
     const see = find(1, 'seesaw'), poles = find(0, 'pole'), frame = find(0, 'up'), tunnel = find(0, 'tunnel'), jump = find(0, 'jump');
     const obstacle = (name, need, nimble, body) => `<section class="ru-ob"><h4>${name}</h4><p>${need}</p>${body}<p class="ru-nim">${tag('N')} ${nimble}</p></section>`;
     return [
@@ -73,7 +73,7 @@
         <li>${chip('R2B')}<p>You push on and run 2 more spaces. This is an extra card, so an Excited card goes into your discard pile.</p></li></ol>
         <p>Now you stop, choose what to discard and draw back up to ${N.hand}. ${shop ? 'You played one Bond icon, so you have 1 Bond to spend.' : ''}</p>`],
 
-      ['How a race runs', `<ul><li><b>Setup:</b> in your first race, shuffle the ${deckSize} starting cards of your breed and draw ${N.hand}. In later races, do the same with your whole deck${shop ? ', including everything you have bought' : ''} and any Excited cards still in it.</li>
+      ['How a race runs', `<ul><li><b>Setup:</b> in your first race, shuffle the ${deckSize} starting cards of your breed${small} and draw ${N.hand}. In later races, do the same with your whole deck${shop ? ', including everything you have bought' : ''} and any Excited cards still in it.</li>
         <li><b>Rounds:</b> each round, every dog still running takes one go. The dog furthest behind goes first and the leader goes last. Dogs on the same space go in order of points, fewest first, and dogs level on points too go in random order.</li>
         <li><b>Sharing a space:</b> any number of dogs can be on the same space. They never block each other.</li>
         <li><b>Finishing:</b> your race is over as soon as you reach the finish line. You don’t need the exact number, or to have played ${word(min)} cards. The others race on until every dog has finished or been disqualified.</li></ul>`],
@@ -116,7 +116,7 @@
         ${fig(`<ol class="ru-points">${points.map((p, i) => `<li>${i < 3 ? Art.rosette(['gold', 'silver', 'bronze'][i], Art.count(i + 1)) : `<b>${i + 1}</b>`}<span>${p}<br>point${p === 1 ? '' : 's'}</span></li>`).join('')}</ol>`, 'Every race is worth the same.')}
         <p>Dogs that are still level <b>share the higher place</b>, and each scores its full points: a tie for 1st gives both dogs ${points[0]}, and the next dog is 3rd.${out ? ' A disqualified dog comes behind all the others and scores 0.' : ''} After the last race, the most points wins the season. Dogs level on points share the win.</p>`],
 
-      ['The breeds', `<p>Your breed decides your ${deckSize} starting cards, and nothing else. Its scores out of 99 sum up those cards. Each dog in a race is a different breed.</p>
+      ['The breeds', `<p>Your breed decides your ${deckSize} starting cards${small}, and nothing else. Its scores out of 99 sum up those cards. Each dog in a race is a different breed.</p>
         <ul class="ru-breeds">${Object.entries(A.DOGS).map(([k, d]) => { const c = d.deck.split(' '); return `<li><img src="heads/${k}.webp" alt=""><div><h4>${d.name}</h4><p>${x.about[k]}</p><p class="ru-chips">${c.map(chip).join('')}</p></div></li>`; }).join('')}</ul>`],
 
       ...(shop ? [['Special cards', `<p>There is one left and one right of each of these. Those with an effect also have a speed, which you use when the effect doesn’t apply.</p>

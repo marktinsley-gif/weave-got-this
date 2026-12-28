@@ -35,7 +35,7 @@
   }
   function grass(w, y, h) { const top = []; for (let x = -600; x <= w + 600; x += 40) top.push([x, y + Math.sin(x / 190) * 7 + j(4)]); return shade(path([...top, [w + 600, y + h], [-600, y + h]]), [-600, y - 12, w + 1200, h + 12], P.grass, { gap: 9, w: 4, outline: 0, dark: .7 }); }
   // a dog on its own feet: x is its middle, y the ground, h its height
-  const SPAN = { cavapoo: 1, collie: 1.18, whippet: 1.18, lab: 1.2, golden: 1.2, springer: 1.1, poodle: 1.05, sheltie: .95, corgi: .84, jack: .84, dachs: .8 };
+  const SPAN = { cavapoo: 1, collie: 1.18, whippet: 1.18, lab: 1.2, golden: 1.2, springer: 1.1, poodle: 1.05, sheltie: .95, corgi: .84, jack: .84, dachs: .8, bernese: 1.2, dalmatian: 1.2, papillon: .82 };
   const dog = (k, x, y, h = 300) => { const H = h * (SPAN[k] || 1), W = H * .8; return `<image href="dogs/${k}.webp" x="${x - W / 2}" y="${y - H * .975}" width="${W}" height="${H}"/>`; };
   const rosette = (m, inner, x, y, h) => Art.rosette(m, inner).replace('<svg ', `<svg x="${x - h * .34}" y="${y}" width="${h * .68}" height="${h}" `);
   // a rosette pinned to a dog's chest
