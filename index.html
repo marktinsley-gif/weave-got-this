@@ -168,7 +168,7 @@ function shake(i) { const [x, y] = xy(place[i]), q = spot(place, i); return play
 const sideName = { L: 'left', R: 'right' }, spaces = n => n === 1 ? '1 space' : n + ' spaces', times = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`, nth = n => ['1st', '2nd', '3rd', '4th', '5th', '6th'][n - 1];
 const short = c => (c.name ? c.name + ' ' : '') + c.side + c.v + (c.icons ? ' ' + [...c.icons].map(k => ICON[k][0]).join(' ') : '');
 function nextText(d) {
-  const C = A.CELLS[d.course], N = S.N; if (d.out) return 'Your dog is disqualified.'; if (d.pos >= C.length - 1) return 'Over the finish line.';
+  const C = A.CELLS[d.course], N = S.N; if (d.out) return 'Your dog is disqualified.'; if (d.pos >= C.length - 1) return `Over the finish line${soFar(d) ? `, ${nth(lies(d))} so far. Places aren’t settled until the round ends.` : '.'}`;
   if (d.wait) return 'On the seesaw. Wait for it to tip: your go ends here.';
   let i = d.pos + 1, bend = ''; while (C[i].t === 'ground') { if (C[i].bend && N.bends === 'on' && !bend) bend = ` There is a ${sideName[C[i].bend]}-hand bend on the way.`; i++; }
   const gap = i - d.pos - 1, t = C[i].t, w = gap ? `, ${spaces(gap + 1)} away` : ', on the next space';
@@ -192,8 +192,13 @@ function offerHTML(c, shop, credit, oldest) {
 }
 
 function shopText(d) {
-  return d.got ? 'You can buy again, or finish.' : 'The cards you buy go into your discard pile.';
+  return (soFar(d) ? `You’re over the line, ${nth(lies(d))} so far. Your place can change until the round ends. ` : '') + (d.got ? 'You can buy again, or finish.' : 'The cards you buy go into your discard pile.');
 }
+
+// The scoreboard's order while a race is on
+const ahead = (a, b) => a.out - b.out || a.refusals - b.refusals || A.done(b) - A.done(a) || (A.done(a) ? A.compare(a, b) : b.pos - a.pos), lies = d => 1 + S.dogs.filter(o => ahead(o, d) < 0).length;
+// True while a dog that has finished can still lose its place: another dog could finish with fewer refusals, or level on those and ahead on goes or last-go cards
+const soFar = d => !S.over && !d.out && A.done(d) && S.dogs.some(o => !A.done(o) && (o.refusals < d.refusals || (o.refusals === d.refusals && (o.turns + 1 < d.turns || (o.turns + 1 === d.turns && o.n + 1 < d.last)))));
 
 // ---- screen ----
 function draw(move = true) {
@@ -201,8 +206,7 @@ function draw(move = true) {
   const { N, dogs } = S, me = dogs[seat], shop = shopping(), going = myGo(), busy = othersMoving(), over = S.over && quiet(), cards = going && S.go && S.go.i === seat ? S.go.cards.map(sideSpeed) : [], fresh = going && S.go && S.go.i === seat ? S.go.fresh : [], cnt = d => A.allCards(d).filter(c => c.x).length;
   $('tally').textContent = `Race ${S.race + 1} of 4, ${times(S.pts[seat] - (S.over && !over ? won(seat) : 0), 'point')}`;
   document.title = T && (going || shop) && !busy ? `Your go! ${TITLE}` : TITLE; $('link').hidden = !T || T.status === 'on'; $('link').textContent = 'The connection to the table was lost. Trying again…';
-  const ahead = (a, b) => a.out - b.out || a.refusals - b.refusals || A.done(b) - A.done(a) || (A.done(a) ? A.compare(a, b) : b.pos - a.pos);
-  $('score').innerHTML = dogs.map((d, i) => ({ d, i, n: 1 + dogs.filter(o => ahead(o, d) < 0).length })).sort((a, b) => a.n - b.n || a.i - b.i).map(({ d, i, n }) => `<div class="chip${i === seat ? ' me' : ''}${d.out ? ' out' : ''}${T && !S.over && i === S.queue[0] ? ' now' : ''}" style="--c:${PACK[i].col}"><img src="heads/${d.kind}.webp" alt=""><b>${nth(n)}</b><span>${PACK[i].dog}</span>${T ? `<em>${S.seats[i].away ? 'Away' : i === seat ? 'You' : PACK[i].who}</em>` : ''}<small>${d.out ? 'Out' : `${A.done(d) ? 'Done' : `${d.pos} of ${A.CELLS[S.race].length - 1}`}`}</small><i aria-label="${times(d.refusals, 'refusal')}">${'<u></u>'.repeat(d.refusals)}</i></div>`).join('');
+  $('score').innerHTML = dogs.map((d, i) => ({ d, i, n: lies(d) })).sort((a, b) => a.n - b.n || a.i - b.i).map(({ d, i, n }) => `<div class="chip${i === seat ? ' me' : ''}${d.out ? ' out' : ''}${T && !S.over && i === S.queue[0] ? ' now' : ''}" style="--c:${PACK[i].col}"><img src="heads/${d.kind}.webp" alt=""><b>${nth(n)}</b><span>${PACK[i].dog}</span>${T ? `<em>${S.seats[i].away ? 'Away' : i === seat ? 'You' : PACK[i].who}</em>` : ''}<small>${d.out ? 'Out' : `${A.done(d) ? soFar(d) ? 'So far' : 'Done' : `${d.pos} of ${A.CELLS[S.race].length - 1}`}`}</small><i aria-label="${times(d.refusals, 'refusal')}">${'<u></u>'.repeat(d.refusals)}</i></div>`).join('');
   if (move && quiet()) { put(dogs.map(d => d.pos)); }
   $('turn').hidden = over; $('end').hidden = !over; $('sale').hidden = N.buying !== 'on' || over;
   $('next').innerHTML = (A.done(me) ? '' : lookAhead(look, A.CELLS[me.course], N, me, PACK[seat].col)) + `<span>${esc(named(nextText(me)))}</span>`;
@@ -267,9 +271,9 @@ function results(step) {
   const sorted = pts => [...ids].sort((a, b) => pts[b] - pts[a] || a - b), order = season ? sorted(S.pts) : [...ids].sort((a, b) => S.rank[a] - S.rank[b]);
   const badge = n => n < 4 ? Art.rosette(['gold', 'silver', 'bronze'][n - 1], Art.count(n)) : `<b>${n}</b>`;
   const row = i => { const d = S.dogs[i], n = season ? placed(S.pts, i) : S.rank[i], out = !season && d.out;
-    return `<li class="${i === seat ? 'me' : ''}" style="--c:${PACK[i].col}"><span class="at" role="img" aria-label="${out ? 'Disqualified' : nth(n)}">${out ? '<b>–</b>' : badge(n)}</span><img src="heads/${d.kind}.webp" alt=""><span class="who"><b>${PACK[i].name}</b>${[T && PACK[i].who, !season && (out ? 'Disqualified' : d.refusals ? times(d.refusals, 'refusal') : 'Clear round')].filter(Boolean).map((t, k) => k ? ', ' + t.toLowerCase() : t).join('').replace(/^.+$/, '<small>$&</small>')}</span>${season ? `<span class="plus">+${won(i)}</span><span class="pts"><b>${S.pts[i]}</b></span>` : `<span class="pts"><b>+${won(i)}</b></span>`}</li>`; };
+    return `<li class="${i === seat ? 'me' : ''}" style="--c:${PACK[i].col}"><span class="at" role="img" aria-label="${out ? 'Disqualified' : nth(n)}">${out ? '<b>–</b>' : badge(n)}</span><img src="heads/${d.kind}.webp" alt=""><span class="who"><b>${PACK[i].name}</b>${[T && PACK[i].who, !season && (out ? 'Disqualified' : d.refusals ? times(d.refusals, 'refusal') : 'Clear round')].filter(Boolean).map((t, k) => k ? ', ' + t.toLowerCase() : t).join('').replace(/^.+$/, '<small>$&</small>')}${season || out ? '' : `<small>${d.turns} go${d.turns === 1 ? '' : 'es'}, ${times(d.last, 'card')} last</small>`}</span>${season ? `<span class="plus">+${won(i)}</span><span class="pts"><b>${S.pts[i]}</b></span>` : `<span class="pts"><b>+${won(i)}</b></span>`}</li>`; };
   const top = ids.filter(i => placed(S.pts, i) === 1), names = top.map(i => PACK[i].name);
-  box.innerHTML = `<h2 id="rhead">${season ? last ? 'Final standings' : 'Season standings' : `Race ${S.race + 1} results`}</h2><p>${season ? last ? `${names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]} share` : `${names[0]} wins`} the season.` : `After race ${S.race + 1} of 4.${guest() ? ` ${hostName()} starts the next race.` : ''}` : `${headline(false)}.`}</p><div class="cols" aria-hidden="true">${season ? '<span>This race</span><span>Total</span>' : '<span>Points</span>'}</div><ol class="${step}">${order.map(row).join('')}</ol><div class="bt">${season ? `<button id="back">Race results</button><button class="go" id="on">${last ? 'See the winners' : guest() ? 'Close' : `Start race ${S.race + 2}`}</button>` : '<button class="go" id="on">See the standings</button>'}</div>`;
+  box.innerHTML = `<h2 id="rhead">${season ? last ? 'Final standings' : 'Season standings' : `Race ${S.race + 1} results`}</h2><p>${season ? last ? `${names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]} share` : `${names[0]} wins`} the season.` : `After race ${S.race + 1} of 4.${guest() ? ` ${hostName()} starts the next race.` : ''}` : `${headline(false)}.`}</p><div class="cols" aria-hidden="true">${season ? '<span>This race</span><span>Total</span>' : '<span>Points</span>'}</div><ol class="${step}">${order.map(row).join('')}</ol>${season ? '' : '<p class="how">Fewest refusals wins, then fewest goes, then fewest cards on the last go. Dogs still level share the place and its points.</p>'}<div class="bt">${season ? `<button id="back">Race results</button><button class="go" id="on">${last ? 'See the winners' : guest() ? 'Close' : `Start race ${S.race + 2}`}</button>` : '<button class="go" id="on">See the standings</button>'}</div>`;
   $('on').onclick = !season ? () => results('season') : last ? finale : startNextRace; if (season) $('back').onclick = () => results('race');
   box.className = ''; if (!box.open) box.showModal(); box.scrollTop = 0; $('on').focus({ preventScroll: true });
   // in the standings, each dog slides from its old place to its new one

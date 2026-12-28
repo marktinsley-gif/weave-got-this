@@ -36,11 +36,12 @@
     [4, '3', 'Weave master', 'weave'], [5, '5', 'Zoomies', 'zoom'],
     [5, '5SCNB', 'Best in show'], [6, '5', 'Clean round', 'clean'], [7, '6SSNBB', 'Champion'],
   ];
+  const TOY = 3; // most Excited cards one Squeaky toy removes
   const FX = {
     treat: 'Your next 3 extra cards this go add no Excited card.',
     leap: 'Clears any jump, then runs on 4 spaces.',
     clever: 'Hold 2 extra cards until this go ends.',
-    toy: 'Removes every Excited card in your hand and discard pile for good.',
+    toy: `Removes up to ${TOY} Excited cards for good, from your hand first, then your discard pile.`,
     weave: 'Passes up to 4 weave poles, from either side.',
     zoom: 'Every later card this go gets +1 speed.',
     clean: 'Clears the whole of any obstacle in front of the dog, then runs on 3 spaces.',
@@ -141,7 +142,7 @@
     d.hand.splice(at, 1);
     // Calm: Excited cards leave the deck for good
     let trashed = 0;
-    for (let k = c.fx === 'toy' ? 999 : has(c, 'C') * N.calmTrash; k > 0; k--) {
+    for (let k = c.fx === 'toy' ? TOY : has(c, 'C') * N.calmTrash; k > 0; k--) {
       const pile = d.hand.some(x => x.x) ? d.hand : d.discard, i = pile.findIndex(x => x.x);
       if (i < 0) break; pile.splice(i, 1); trashed++;
     }
@@ -247,7 +248,7 @@
       for (const c of rest) {
         if (c.x) continue; const k = c.side + c.v + c.icons + (c.fx || ''); if (seen.has(k)) continue; seen.add(k);
         const s = step(at, c, N), over = d.n + len + 1 > N.minPlay; if (!s) continue;
-        go(first || c, len + 1, s, rest.filter(o => o !== c), ex + (over && !free ? 1 : 0) + s.excited, calm + (c.fx === 'toy' ? 99 : has(c, 'C') * N.calmTrash), bond + has(c, 'B'), free - (over && free ? 1 : 0) + (c.fx === 'treat' ? 3 : 0), help + (HELPS[c.fx] || 0));
+        go(first || c, len + 1, s, rest.filter(o => o !== c), ex + (over && !free ? 1 : 0) + s.excited, calm + (c.fx === 'toy' ? TOY : has(c, 'C') * N.calmTrash), bond + has(c, 'B'), free - (over && free ? 1 : 0) + (c.fx === 'treat' ? 3 : 0), help + (HELPS[c.fx] || 0));
       }
     })(null, 0, d, d.hand, 0, 0, d.bond, d.free, 0);
     const o = [...best.values()].sort((a, b) => b.w - a.w);
@@ -272,7 +273,7 @@
   }
   // Likes its own icons a little more, and higher speeds
   const junkIn = d => allCards(d).filter(x => x.x).length;
-  const VALUE = { treat: () => 2.8, leap: () => 2.5, clever: () => 2.2, toy: d => 1 + Math.min(5, junkIn(d) * 0.5), weave: () => 3, zoom: () => 2.8, clean: () => 5 };
+  const VALUE = { treat: () => 2.8, leap: () => 2.5, clever: () => 2.2, toy: d => Math.min(TOY, junkIn(d)) * (junkIn(d) > 4 ? 1.9 : 1.1), weave: () => 3, zoom: () => 2.8, clean: () => 5 };
   const liking = (d, c) => { let t = c.v + (c.fx ? VALUE[c.fx](d) : 0); for (const i of c.icons) t += 1.1 + (DOGS[d.kind].icon.includes(i) ? 0.5 : 0) + (i === 'C' && junkIn(d) > 4 ? 0.8 : 0); return t; };
   // How much one more standard card of a trait helps: less for each one already in the deck, and Calm more when there are Excited cards about
   const need = (d, i) => 0.9 + (DOGS[d.kind].icon.includes(i) ? 0.3 : 0) + (i === 'C' ? Math.min(1.5, junkIn(d) * 0.15) : 0) - 0.22 * allCards(d).reduce((t, c) => t + has(c, i), 0);

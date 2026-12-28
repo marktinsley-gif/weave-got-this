@@ -111,8 +111,10 @@
 
       ['Places and points', `<p>When every dog has finished or been disqualified, work out the places. Compare these in order, and only go on to the next to separate dogs that are level:</p>
         <ol class="ru-order"><li><b>Fewest refusals</b></li><li><b>Fewest goes</b> (a refusal counts as a go)</li><li><b>Fewest cards</b> played on the last go</li></ol>
+        <p><b>Crossing the line first doesn’t put you ahead.</b> Every dog takes one go a round, so dogs that finish in the same round have taken the same number of goes. If they are level on refusals too, the one that needed <b>fewer cards on its last go</b> is placed higher.</p>
+        <p>For example, Bess and Fly both have a clear round and finish in the same round. Bess crosses the line first, with 4 cards on the last go. Fly then finishes with 3, so Fly is placed above Bess. Until the round ends, the scoreboard marks a place that can still change with “So far”.</p>
         ${fig(`<ol class="ru-points">${points.map((p, i) => `<li>${i < 3 ? Art.rosette(['gold', 'silver', 'bronze'][i], Art.count(i + 1)) : `<b>${i + 1}</b>`}<span>${p}<br>point${p === 1 ? '' : 's'}</span></li>`).join('')}</ol>`, 'Every race is worth the same.')}
-        <p>Dogs that are still level share the place, and each scores its full points.${out ? ' A disqualified dog comes behind all the others and scores 0.' : ''} After four races, the most points wins the season. Dogs level on points share the win.</p>`],
+        <p>Dogs that are still level <b>share the higher place</b>, and each scores its full points: a tie for 1st gives both dogs ${points[0]}, and the next dog is 3rd.${out ? ' A disqualified dog comes behind all the others and scores 0.' : ''} After four races, the most points wins the season. Dogs level on points share the win.</p>`],
 
       ['The breeds', `<p>Your breed decides your ${deckSize} starting cards, and nothing else. Its scores out of 99 sum up those cards. Each dog in a race is a different breed.</p>
         <ul class="ru-breeds">${Object.entries(A.DOGS).map(([k, d]) => { const c = d.deck.split(' '); return `<li><img src="heads/${k}.webp" alt=""><div><h4>${d.name}</h4><p>${x.about[k]}</p><p class="ru-chips">${c.map(chip).join('')}</p></div></li>`; }).join('')}</ul>`],

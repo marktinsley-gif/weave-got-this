@@ -2,7 +2,7 @@
 (function (root) {
   const { ICONS, icon, pic } = Art;
   // Shorter wording for the cards themselves. What they do is unchanged.
-  const SAY = { toy: 'Lose all Excited cards', leap: 'Clear a jump, run 4', treat: 'Next 3 extras add no Excited', clever: 'Hold 2 more cards', weave: 'Pass 4 poles, any side', zoom: 'Later cards get +1', clean: 'Clear any obstacle, run 3' };
+  const SAY = { toy: 'Lose up to 3 Excited', leap: 'Clear a jump, run 4', treat: 'Next 3 extras add no Excited', clever: 'Hold 2 more cards', weave: 'Pass 4 poles, any side', zoom: 'Later cards get +1', clean: 'Clear any obstacle, run 3' };
   const ONE = { S: 'jump', N: 'poles', C: 'bed', B: 'bone' }, NAMED = { toy: 'duck', leap: 'hoop' };
   const picture = c => c.name === 'Champion' ? 'cup' : c.icons === 'CBB' ? 'bowl' : NAMED[c.fx] || (new Set(c.icons).size > 2 ? 'whistle' : c.icons.includes('S') && c.icons.includes('N') ? 'tunnel' : c.icons.includes('B') && c.icons.includes('S') ? 'ball' : ONE[c.icons[0]]);
   const SIDE = { L: 'left', R: 'right' };
