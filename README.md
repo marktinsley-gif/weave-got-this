@@ -14,6 +14,7 @@ server, such as `python3 -m http.server`.
 | `index.html`, `game.css` | The pages |
 | `course.js`, `cards.js`, `art.js`, `scene.js` | Drawing the course, cards and pictures |
 | `rules.js`, `rules.css` | The written rules. Change the words here when a rule changes |
+| `tour.js` | Tips during a new player's first race |
 | `update.js` | Loads a new release by itself, only on the start page |
 | `sim.mjs` | Test seasons between computer dogs: `node sim.mjs dogs 200` |
 

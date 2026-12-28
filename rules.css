@@ -20,3 +20,8 @@
 .ru-maps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:20px}.ru-maps p{font-size:15px}.ru-maps svg{display:block;width:100%;height:auto;border:1.500px solid #cfcac6;border-radius:14px}
 @media(max-width:480px){#rulesbox{padding:0 12px 16px}.ru-top h2{font-size:22px}.ru-breeds li{grid-template-columns:54px minmax(0,1fr)}.ru-breeds img{width:54px;height:54px}.ru-points{font-size:13px}}
 @media(max-width:420px){header:has(#tally:not([hidden])) #small{display:none}}
+/* The tour's tips (tour.js), above your hand */
+#tip{background:#fff3c4;border:2px solid var(--ink);border-radius:14px;padding:10px 12px;margin:8px 0 12px;font-size:15px;line-height:1.4}#tip b{font:var(--h);font-size:18px}#tip p{margin:3px 0 0}#tip>span{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:6px}
+#tip button{min-height:44px;border:0;background:none;padding:0 2px;text-decoration:underline;color:var(--ink)}#tip .go{padding:0 20px;border-radius:var(--r);background:var(--btn);color:var(--btnink);font-weight:700;text-decoration:none}
+@media(prefers-reduced-motion:no-preference){#tip.fresh{animation:rise .25s ease-out}}
+.ru-tour{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:14px 0 6px}.ru-tour button{border:0;border-radius:var(--r);background:var(--acc);color:var(--accink);font-weight:700;padding:0 18px}.ru-tour span{flex:1 1 200px}

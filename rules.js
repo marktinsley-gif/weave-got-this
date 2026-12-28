@@ -52,7 +52,8 @@
         <p>Each race gives points for finishing places. <b>The most points after four races wins.</b> In every race:</p>
         <ul><li><b>A clean run beats a fast one.</b> The dog with the fewest refusals wins. Speed only separates dogs with the same number.</li>
         <li><b>Going faster has a price.</b> You can play as many cards as you like on your go, but extra ones make your dog excited, and that clogs up your deck.</li>
-        ${shop ? '<li><b>Your deck lasts all season.</b> The cards you buy, and the excitement you pick up, come with you to the next race.</li>' : ''}</ul>`],
+        ${shop ? '<li><b>Your deck lasts all season.</b> The cards you buy, and the excitement you pick up, come with you to the next race.</li>' : ''}</ul>
+        <p class="ru-tour"><button data-tour>Take the tour</button><span>New to the game? The tour shows you short tips while you play.</span></p>`],
 
       ['The cards', `<div class="ru-cards"><div>${card('L3S', kind)}<p><b>A starting card.</b> It shows your own dog.</p></div>${shop ? `<div>${card('R2', kind, { cost: 2, name: 'Big leap', fx: 'leap' })}<p><b>A special card</b>, with an effect of its own.</p></div>` : ''}<div>${card('L0', kind, { x: 1 })}<p><b>An Excited card.</b> You can’t play it.</p></div></div>
         <ul><li><b>Speed:</b> the big number. It is how far your dog runs, and what gets it over jumps.</li>
