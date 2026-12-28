@@ -8,12 +8,12 @@
 <title>Weave Got This</title>
 <meta name="claude:search" content="Weave Got This, a playable dog agility card race in a pencil sketchbook style. The player enters their own name and their dog's name, picks one of seven breeds, then races a season of four courses against five computer dogs, building a deck of cards on the way. Dogs' faces run a winding course of jumps, tunnels, weave poles, A-frames and seesaws. Prototype deck-building race game.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,500..800,100&family=Nunito+Sans:wght@400;600;800&display=swap">
-<link rel="stylesheet" href="game.css">
+<link rel="stylesheet" href="game.css"><link rel="stylesheet" href="rules.css">
 </head><body>
 <div id="stage" class="da">
 <div id="home" hidden><h1 id="title"></h1><div id="hero"></div><div id="menu"></div></div>
 <main id="main" hidden>
-<header><span><button id="home2">Home</button><b id="small"></b></span><span id="tally"></span></header>
+<header><span><button id="home2">Home</button><b id="small"></b></span><span id="tally"></span><button id="openrules">Rules</button></header>
 <div id="friends" hidden></div>
 <div id="setup" hidden><h2 id="sethead">Who’s running?</h2>
 <div id="who"><label>Your name<input id="myname" maxlength="14" autocomplete="given-name"></label><div><label>Your dog’s name<input id="dogname" maxlength="12" autocomplete="off"></label><button id="idea">Suggest one</button></div></div>
@@ -25,11 +25,11 @@
 <dialog id="results" aria-labelledby="rhead"></dialog>
 <div id="sale"><h3>Always for sale, one Bond each</h3><div id="plain"></div><h3>Special cards</h3><div id="row" class="row"></div></div>
 </div></div></div>
-<div class="info" id="info"><section><h2>How to play</h2><ul id="rules"></ul></section>
-<section id="change"><h2>Change the rules</h2><p>Changing one starts a new season with the same dog.</p><div id="nums"></div></section></div>
+<div id="rules" hidden></div><dialog id="rulesbox" aria-labelledby="ru-head"></dialog>
+<div class="info" id="info"><section id="change"><h2>Change the rules</h2><p>Changing one starts a new season with the same dog.</p><div id="nums"></div></section></div>
 <section id="maps"><h2>The four courses</h2><div id="courses"></div></section>
 </main></div>
-<script src="vendor/peerjs.min.js"></script><script src="engine.js"></script><script src="flow.js"></script><script src="net.js"></script><script src="table.js"></script><script src="update.js"></script><script src="art.js"></script><script src="cards.js"></script><script src="scene.js"></script><script src="course.js"></script>
+<script src="vendor/peerjs.min.js"></script><script src="engine.js"></script><script src="flow.js"></script><script src="net.js"></script><script src="table.js"></script><script src="update.js"></script><script src="art.js"></script><script src="cards.js"></script><script src="scene.js"></script><script src="course.js"></script><script src="rules.js"></script>
 <script>
 {
 const A = Agility, { COLS, DOGS } = A, $ = id => document.getElementById(id), KEY = 'dog-agility-four-dogs', look = 'sketch', { layout, board, point, ahead: lookAhead } = Looks, ICON = Art.ICONS;
@@ -65,7 +65,8 @@ function view() {
   if (v === 'friends' && T) v = 'table'; if (v === 'table' && T && S) v = 'season'; if (v === 'new' && !T && setFor === 'edit') setFor = 'solo'; if (v === 'new' && T && setFor !== 'edit') v = S ? 'season' : 'table';
   const page = v !== 'home' && ROUTES[v];
   $('home').hidden = v !== 'home'; $('main').hidden = v === 'home'; for (const p of ['setup', 'game', 'friends']) $(p).hidden = page !== p;
-  $('info').hidden = v !== 'season' && v !== 'rules'; $('maps').hidden = v !== 'season' && v !== 'rules'; $('change').hidden = v !== 'season' || !!T;
+  $('info').hidden = v !== 'season' || !!T; $('maps').hidden = v !== 'season'; $('rules').hidden = v !== 'rules'; $('openrules').hidden = v === 'rules'; $('rules').innerHTML = v === 'rules' ? rulesHTML() : ''; // drawn only while they are open
+  if ($('rulesbox').open) $('rulesbox').close();
   $('tally').hidden = v !== 'season'; $('title').textContent = $('small').textContent = TITLE; $('hero').innerHTML = v === 'home' ? hero() : '';
   const live = !T && S && !(S.over && S.race === 3), kept = savedTable(), b = (to, t, small = '', main = '') => `<button ${main && 'class="main"'} data-go="${to}">${t}${small && `<small>${small}</small>`}</button>`;
   $('menu').innerHTML = (T ? b(S ? 'season' : 'table', S ? 'Back to the race' : 'Back to the table', `Table ${T.code}`, 1) + b('leave', !closing ? T.role === 'host' ? 'Close the table' : 'Leave the table' : 'Close it for everyone?') : (kept ? b('reopen', 'Carry on with friends', `Table ${kept.code}`, 1) : '') + (live ? b('season', 'Continue', `${esc(dogName())}, race ${S.race + 1} of 4`, !kept) : '') + b('new', 'New season', '', !live && !kept) + (canPlayOnline ? b('friends', 'Play with friends') : '')) + b('rules', 'How to play');
@@ -275,25 +276,13 @@ function finale() {
 }
 $('results').onclose = () => { if (S && S.over) { seen = raceKey(); try { localStorage.setItem(KEY + '-seen', seen); } catch (e) {} } };
 
+// The rules are in rules.js. Over a race they open in a box, so the race stays as it was underneath.
+const rulesHTML = close => Rules.html(rulesN, { kind: S ? S.dogs[seat].kind : P.kind, about: ABOUT, board: boardSVG }, close);
+$('openrules').onclick = () => { const box = $('rulesbox'); box.innerHTML = rulesHTML(true); box.showModal(); box.scrollTop = 0; };
+$('rulesbox').onclick = e => { if (e.target === e.currentTarget || e.target.closest('[data-close]')) e.currentTarget.close(); };
+$('rulesbox').onclose = () => { $('rulesbox').innerHTML = ''; };
 function drawInfo() {
   const N = rulesN;
-  $('rules').innerHTML = [
-    `<b>Win:</b> most points after four races. In each race, fewest refusals comes first, then fewest goes.${N.out ? ` ${N.out} refusals disqualifies a dog, and it scores 0 for that race.` : ''}`,
-    `<b>Your go:</b> play at least ${N.minPlay} cards, one at a time, drawing one after each. Then stop when you like, discard any cards you want, and draw back up to ${N.hand}.`,
-    '<b>Order:</b> dogs take their goes one at a time. The dog furthest behind goes first each round, then the one with fewest points.',
-    `<b>Pushing on:</b> every card after the first ${N.minPlay} puts an Excited card in your discard pile. It can’t be played and takes up room in your hand.`,
-    `${tag('S')} Your next card this go gets +${N.speedBoost}. If the Speed card itself clears a jump, the dog runs on ${N.flyRun} spaces.`,
-    `${tag('C')} Removes ${times(N.calmTrash, 'Excited card')} for good, from your hand first, then your discard pile.`,
-    `${tag('N')} Ignores sides in the weaves${N.nimblePoles ? ` and passes ${times(N.nimblePoles, 'extra pole')}` : ''}. Ignores bends, the tunnel’s Excited card, the slow A-frame descent and the seesaw wait. No help on jumps.`,
-    ...(N.buying === 'on' ? [`${tag('B')} At the end of your go, add up the Bond you played and spend it on cards. When you play with friends, the next dog can run while you buy, but its player can’t buy until you finish. Buy as many as you can afford. They go into your discard pile, and Bond you don’t spend is lost.`] : []),
-    '<b>Several icons</b> on one card all count, and two the same count twice.',
-    ...(N.buying === 'on' ? ['<b>Standard cards:</b> four plain cards, one for each icon, are always for sale at 1 Bond. Choose left or right. They never run out, and you can buy several.', '<b>Special cards:</b> prices run from 2 to 7 Bond. Each one bought is replaced at once, and you can buy the new one too. If a whole round passes and nobody buys a special card, the oldest one is replaced.'] : []),
-    `<b>Open ground:</b> a card moves the dog its speed. It always stops in front of an obstacle.${N.bends === 'on' ? ' <b>Bends</b> are marked L or R: a card of the other side loses 1 space there.' : ''}`,
-    `<b>Jump:</b> one card of speed ${N.jump} or more. <b>Tunnel:</b> any speed card, runs on ${N.tunnelRun} spaces, adds an Excited card.`,
-    '<b>Weaves:</b> one card per pole, alternating left and right. You can carry on next go.',
-    `<b>A-frame:</b> any speed card goes up, then a card of speed ${N.contact} or lower comes down. <b>Seesaw:</b> any speed card gets on, then your go ends while it tips, even if you have played fewer than ${N.minPlay}.`,
-    `<b>Refusal:</b> you can refuse at any time, and must if no card fits before you’ve played ${N.minPlay}. The dog stays put, your go ends without buying, Excited cards in your hand leave your deck for good and the rest are discarded.`
-  ].map(x => `<li>${x}</li>`).join('');
   $('nums').innerHTML = FIELDS.map(([k, n, o]) => `<label>${n}<select id="n-${k}">${o.map(v => { const [a, b] = Array.isArray(v) ? v : [v, v]; return `<option value="${a}"${N[k] === a ? ' selected' : ''}>${b}</option>`; }).join('')}</select></label>`).join('');
   FIELDS.forEach(([k]) => $('n-' + k).onchange = e => { const v = e.target.value; rulesN = { ...rulesN, [k]: isNaN(v) ? v : +v }; const kind = S && S.dogs[seat].kind; reset(); drawInfo(); if (kind) newSeason(kind, S.names); });
   $('courses').innerHTML = A.CELLS.map((_, i) => `<div><h3>Race ${i + 1}</h3>${boardSVG(i)}</div>`).join('');
