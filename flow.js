@@ -1,7 +1,7 @@
 // The order of play: whose go it is, who is buying, and when a race ends. No drawing in here.
 // One device holds the whole game (S). Every player, that device's own included, sees only view(S, seat), which hides the other hands.
 (function (root) {
-  const A = root.Agility, R = Math.random, KEEP = 40, LAID = 2; // raise LAID whenever the courses change
+  const A = root.Agility, R = Math.random, KEEP = 40, MOST = 800, LAID = 2; // raise LAID whenever the courses change
   // seats: [{ me, dog, kind, bot }], one for each dog in the race. online: dogs may run while someone else is buying.
   function newSeason(seats, N, online) {
     const S = { v: 6, laid: LAID, id: Math.floor(R() * 1e9), online: !!online, N: { ...N }, seats, pts: seats.map(() => 0), history: [], dogs: null, seq: 0 };
@@ -15,7 +15,7 @@
   const selling = S => S.N.buying === 'on', auto = (S, i) => S.seats[i].bot || S.seats[i].away;
   const code = c => (c.name ? c.name + ' ' : '') + c.side + c.v + c.icons; // for the log
   function entry(S, i) { if (!S.go || S.go.i !== i) { S.go = { i, cards: [], ex: 0, calm: 0, end: '', got: [], fresh: [] }; S.log.push(S.go); if (S.log.length > 14) S.log.shift(); } return S.go; }
-  function event(S, e) { S.ev.push({ n: ++S.seq, ...e }); if (S.ev.length > KEEP) S.ev.shift(); }
+  function event(S, e) { S.ev.push({ n: ++S.seq, ...e }); if (S.ev.length > MOST) S.ev.shift(); } // old moves are dropped in run(), never in the middle of a choice's results: a page would miss a dog's move, such as its run to the finish
   // The whole race, for watching it again: for each dog a list of goes, each a list of the spaces its cards took it to, or -1 for a refusal
   function tape(S, i, x) { if (S.tape) S.tape[i][S.tape[i].length - 1].push(x); }
   function played(S, i, c, from, r) {
@@ -33,6 +33,7 @@
   function leaveShop(S, i) { A.closeShop(S.dogs[i]); S.shopq.shift(); }
   // Plays every computer dog's part until a person has to choose something
   function run(S) {
+    S.ev = S.ev.slice(-KEEP);
     while (!S.over) {
       if (S.shopq.length) {
         const i = S.shopq[0];
@@ -115,7 +116,7 @@
       const seats = v.seats.map(s => ({ me: cleanName(s.me, 14) || 'Friend', dog: cleanName(s.dog, 12) || 'Dog', kind: known(s.kind, A.DOGS), bot: !!s.bot, away: !!s.away }));
       const ranks = r => list(r, x => int(x, 1, n), 6), o = { v: 6, id: int(v.id), online: true, N, seats, me, race, over: !!v.over, round: int(v.round), seq: int(v.seq), pts: list(v.pts, x => int(x, 0, 99), 6), rank: v.rank ? ranks(v.rank) : null, history: list(v.history, ranks, 4),
         dogs: list(v.dogs, dog, 6), market: { row: list(v.market.row, card, 12) }, queue: list(v.queue, seat, 6), shopq: list(v.shopq, x => x === 'end' ? x : seat(x), 12), log: list(v.log, entry, 20), go: v.go ? entry(v.go) : null,
-        ev: list(v.ev, e => e.no ? { n: int(e.n), i: seat(e.i), no: true } : { n: int(e.n), i: seat(e.i), from: int(e.from, 0, end), to: int(e.to, 0, end), x: int(e.x), c: int(e.c), w: !!e.w }, KEEP),
+        ev: list(v.ev, e => e.no ? { n: int(e.n), i: seat(e.i), no: true } : { n: int(e.n), i: seat(e.i), from: int(e.from, 0, end), to: int(e.to, 0, end), x: int(e.x), c: int(e.c), w: !!e.w }, MOST),
         tape: v.over && v.tape ? list(v.tape, d => list(d, g => list(g, x => int(x, -1, end))), 6) : null };
       if (o.dogs.length !== n || (o.tape && o.tape.length !== n) || o.pts.length !== n || (o.over && !(o.rank && o.rank.length === n)) || o.history.some(r => r.length !== n)) throw 0;
       return { ...o, names: { me: seats[me].me, dog: seats[me].dog }, kinds: seats.map(s => s.kind), places: o.history.map(r => r[me]) };

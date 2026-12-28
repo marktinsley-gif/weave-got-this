@@ -434,10 +434,11 @@ function receive(v, resumed) {
 async function pump() {
   if (playing || !evq.length) return; const me = run; playing = true;
   while (evq.length) {
-    const e = evq[0], inRow = evq.findIndex(x => x.i !== e.i), len = inRow < 0 ? evq.length : inRow; // long goes run a little faster
-    e.no ? await refusal(e.i, S.dogs[e.i].out && !evq.some((x, k) => k && x.i === e.i)) : await runTo(e.i, e.from, e.to, e.i === seat ? 1 : Math.min(1, 5 / len) * .8); if (me !== run) return;
+    const e = evq[0], inRow = evq.findIndex(x => x.i !== e.i), len = inRow < 0 ? evq.length : inRow; // long goes run a little faster, and so does everything when there is a lot to catch up on
+    e.no ? await refusal(e.i, S.dogs[e.i].out && !evq.some((x, k) => k && x.i === e.i)) : await runTo(e.i, e.from, e.to, e.i === seat ? 1 : Math.min(1, 5 / len) * Math.min(1, 40 / evq.length) * .8); if (me !== run) return;
     evq.shift(); if (evq.length && evq[0].i !== e.i) { await wait(120); if (me !== run) return; }
   }
+  if (S.over) { await wait(900); if (me !== run) return; } // time to see the last dog cross the line before the results cover it
   playing = false; skipping = false; if (!$('game').hidden) draw(); else put(S.dogs.map(d => d.pos));
 }
 // Who everyone is waiting for
