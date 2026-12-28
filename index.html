@@ -6,7 +6,7 @@
 <meta property="og:url" content="https://marktinsley-gif.github.io/weave-got-this/"><meta property="og:image" content="https://marktinsley-gif.github.io/weave-got-this/img/preview.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Three dogs wearing rosettes in front of agility equipment"><meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="img/icon-192.png"><link rel="apple-touch-icon" href="img/icon-192.png"><meta name="theme-color" content="#ffffff">
 <title>Weave Got This</title>
-<meta name="claude:search" content="Weave Got This, a playable dog agility card race in a pencil sketchbook style. The player enters their own name and their dog's name, picks one of eleven breeds, then races a season against five computer dogs, on a ready-made set of courses or their own choice from sixteen, building a deck of cards on the way. Dogs' faces run a winding course of jumps, tunnels, weave poles, A-frames and seesaws. Prototype deck-building race game.">
+<meta name="claude:search" content="Weave Got This, a playable dog agility card race in a pencil sketchbook style. The player enters their own name and their dog's name, picks one of eleven breeds, then races a season against five computer dogs, on a ready-made set of courses or their own choice from twenty-three, building a deck of cards on the way. Dogs' faces run a winding course of jumps, tunnels, weave poles, A-frames and seesaws. Prototype deck-building race game.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,500..800,100&family=Nunito+Sans:wght@400;600;800&display=swap">
 <link rel="stylesheet" href="game.css"><link rel="stylesheet" href="rules.css">
 </head><body>
@@ -393,7 +393,7 @@ function drawInfo() {
 }
 // ---- choosing the season's courses ----
 const count = n => n === 1 ? '1 race' : `${n} races`, seasonName = plan => { const s = A.setOf(plan); return `${s ? `${s.name} season` : 'A season of your own'}, ${count(plan.length)}`; };
-const lean = c => A.COURSES[c].leans ? ` ${tag(A.COURSES[c].leans, `Favours ${ICON[A.COURSES[c].leans][0]}`)}` : '';
+const lean = c => (A.COURSES[c].wacky ? ' <span class="ic wacky">Wacky</span>' : '') + (A.COURSES[c].leans ? ` ${tag(A.COURSES[c].leans, `Favours ${ICON[A.COURSES[c].leans][0]}`)}` : '');
 const maps = plan => plan.map((c, i) => `<div><h3>Race ${i + 1}: ${A.COURSES[c].name}</h3>${boardSVG(c)}</div>`).join('');
 function season() {
   const box = $('season'), own = P.set === 'own', plan = chosen(); box.hidden = setFor === 'join' || (setFor === 'edit' && !(T && T.role === 'host')); if (box.hidden) return box.innerHTML = '';

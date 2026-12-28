@@ -52,6 +52,7 @@
   };
   // Every course. In a track, numbers are spaces of open ground. At most 79 spaces from start to finish, so the whole course fits on a phone's screen.
   // Saved seasons and tables of friends name a course by its place in this list: add new ones at the end, and never move or remove one.
+  // wacky: an extreme course, whose lean to a trait is strong.
   // leans: the trait a course helps a little. More jumps help Speed; weaves, tunnels and seesaws help Nimble; open ground, tunnels and A-frames help Calm;
   // slow courses with many goes, and so more buying, help Bond. Tests of every set are in the balance folder.
   const COURSES = [
@@ -71,6 +72,13 @@
     { name: 'Cool Heads', leans: 'C', track: [5, 'tunnel', 4, 'aframe', 3, 'jump', 4, 'tunnel', 5, 'weaves', 4, 'jump', 3, 'jump', 3, 'tunnel', 6, 'aframe', 4, 'seesaw', 4, 'jump', 3, 'jump', 5, 'jump', 4] },
     { name: 'Side by Side', leans: 'B', track: [4, 'aframe', 4, 'jump', 4, 'seesaw', 5, 'weaves', 4, 'aframe', 3, 'jump', 5, 'seesaw', 4, 'aframe', 5] },
     { name: 'The Long Haul', leans: 'B', track: [3, 'seesaw', 4, 'aframe', 3, 'weaves', 4, 'jump', 3, 'aframe', 4, 'tunnel', 4, 'seesaw', 3, 'weaves12', 3, 'aframe', 4, 'jump', 3, 'seesaw', 4] },
+    { name: 'Down the Burrow', leans: 'C', wacky: true, track: [4, 'tunnel', 2, 'tunnel', 3, 'tunnel', 2, 'tunnel', 2, 'tunnel', 4, 'tunnel', 2, 'tunnel', 2, 'tunnel', 3, 'tunnel', 2, 'tunnel', 2, 'tunnel', 5, 'tunnel', 2, 'tunnel', 2, 'tunnel', 2, 'tunnel', 4] },
+    { name: 'Jump, Jump, Jump', leans: 'S', wacky: true, track: [5, 'jump', 4, 'jump', 3, 'jump', 4, 'jump', 3, 'jump', 3, 'jump', 2, 'jump', 4, 'jump', 3, 'jump', 2, 'jump', 3, 'jump', 2, 'jump', 2, 'jump', 3, 'jump', 1, 'jump', 1, 'jump', 4] },
+    { name: 'Nothing but Weaves', leans: 'N', wacky: true, track: [4, 'weaves', 4, 'weaves12', 4, 'weaves24', 3, 'weaves', 3] },
+    { name: 'Mountain Range', leans: 'C', wacky: true, track: [4, 'aframe', 3, 'aframe', 2, 'aframe', 3, 'aframe', 2, 'aframe', 3, 'aframe', 2, 'aframe', 3, 'aframe', 2, 'aframe', 2, 'aframe', 3, 'aframe', 2, 'aframe', 4] },
+    { name: 'Seesaw Sunday', leans: 'N', wacky: true, track: [4, 'seesaw', 5, 'seesaw', 4, 'seesaw', 3, 'seesaw', 5, 'seesaw', 4, 'seesaw', 2, 'seesaw', 4] },
+    { name: 'Sting in the Tail', leans: 'S', wacky: true, track: [48, 'jump', 2, 'jump', 1, 'jump', 1, 'tunnel', 2, 'jump', 2, 'jump', 1, 'jump', 1, 'jump', 2] },
+    { name: 'No Time to Breathe', wacky: true, track: [3, 'jump', 'tunnel', 'jump', 'weaves', 'jump', 'seesaw', 'jump', 'aframe', 'jump', 'tunnel', 'jump', 'jump', 'weaves12', 'jump', 'seesaw', 'jump', 'jump', 'aframe', 'jump', 'tunnel', 'jump', 'jump', 'weaves', 'jump', 'seesaw', 'jump', 'jump', 'aframe', 'jump', 'jump', 'tunnel', 'jump', 'seesaw', 'jump', 'jump', 'aframe', 'jump', 'tunnel', 'jump', 'jump', 3] },
   ];
   // Ready-made seasons, each course longer than the one before
   const SETS = [
@@ -80,6 +88,7 @@
     { key: 'nimble', name: 'Nimble', leans: 'N', about: 'More weaves and seesaws, so Nimble helps a little more.', plan: [10, 5, 2, 11] },
     { key: 'calm', name: 'Calm', leans: 'C', about: 'Tunnels and open ground, so Calm helps a little more.', plan: [12, 1, 6, 13] },
     { key: 'bond', name: 'Bond', leans: 'B', about: 'Slower courses with more time to buy cards, so Bond helps a little more.', plan: [14, 5, 15, 3] },
+    { key: 'wacky', name: 'Wacky', about: 'All jumps, all weaves, one long run, then no gaps at all.', plan: [17, 18, 21, 22] },
   ];
   const MOST_RACES = 8;
   // A season's courses that came from a saved game or another device, checked. Null if they make no sense.
