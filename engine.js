@@ -76,7 +76,7 @@
     { name: 'Side by Side', leans: 'B', track: [4, 'aframe', 4, 'jump', 4, 'seesaw', 5, 'weaves', 4, 'aframe', 3, 'jump', 5, 'seesaw', 4, 'aframe', 5] },
     { name: 'The Long Haul', leans: 'B', track: [3, 'seesaw', 4, 'aframe', 3, 'weaves', 4, 'jump', 3, 'aframe', 4, 'tunnel', 4, 'seesaw', 3, 'weaves12', 3, 'aframe', 4, 'jump', 3, 'seesaw', 4] },
     { name: 'Down the Burrow', leans: 'C', wacky: true, track: [4, 'tunnel', 2, 'tunnel', 3, 'tunnel', 2, 'tunnel', 2, 'tunnel', 4, 'tunnel', 2, 'tunnel', 2, 'tunnel', 3, 'tunnel', 2, 'tunnel', 2, 'tunnel', 5, 'tunnel', 2, 'tunnel', 2, 'tunnel', 2, 'tunnel', 4] },
-    { name: 'Jump, Jump, Jump', leans: 'S', wacky: true, track: [5, 'jump', 4, 'jump', 3, 'jump', 4, 'jump', 3, 'jump', 3, 'jump', 2, 'jump', 4, 'jump', 3, 'jump', 2, 'jump', 3, 'jump', 2, 'jump', 2, 'jump', 3, 'jump', 1, 'jump', 1, 'jump', 4] },
+    { name: 'Jump, Jump, Jump', leans: 'S', track: [5, 'jump', 4, 'jump', 3, 'jump', 4, 'jump', 3, 'jump', 3, 'jump', 2, 'jump', 4, 'jump', 3, 'jump', 2, 'jump', 3, 'jump', 2, 'jump', 2, 'jump', 3, 'jump', 1, 'jump', 1, 'jump', 4] },
     { name: 'Nothing but Weaves', leans: 'N', wacky: true, track: [4, 'weaves', 4, 'weaves12', 4, 'weaves24', 3, 'weaves', 3] },
     { name: 'Mountain Range', leans: 'C', wacky: true, track: [4, 'aframe', 3, 'aframe', 2, 'aframe', 3, 'aframe', 2, 'aframe', 3, 'aframe', 2, 'aframe', 3, 'aframe', 2, 'aframe', 2, 'aframe', 3, 'aframe', 2, 'aframe', 4] },
     { name: 'Seesaw Sunday', leans: 'N', wacky: true, track: [4, 'seesaw', 5, 'seesaw', 4, 'seesaw', 3, 'seesaw', 5, 'seesaw', 4, 'seesaw', 2, 'seesaw', 4] },
@@ -87,7 +87,7 @@
   const SETS = [
     { key: 'classic', name: 'Classic', about: 'A balanced season. Best for your first.', plan: [0, 1, 2, 3] },
     { key: 'tour', name: 'Grand tour', about: 'Also balanced, on four different courses.', plan: [4, 5, 6, 7] },
-    { key: 'speed', name: 'Speed', leans: 'S', about: 'More jumps, so Speed helps a little more.', plan: [0, 8, 2, 9] },
+    { key: 'speed', name: 'Speed', leans: 'S', about: 'More jumps, with one race of nothing else, so Speed helps more.', plan: [0, 17, 2, 9] },
     { key: 'nimble', name: 'Nimble', leans: 'N', about: 'More weaves and seesaws, so Nimble helps a little more.', plan: [10, 5, 2, 11] },
     { key: 'calm', name: 'Calm', leans: 'C', about: 'Tunnels and open ground, so Calm helps a little more.', plan: [12, 1, 6, 13] },
     { key: 'bond', name: 'Bond', leans: 'B', about: 'Slower courses with more time to buy cards, so Bond helps a little more.', plan: [14, 5, 15, 3] },
