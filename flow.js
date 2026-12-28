@@ -3,12 +3,14 @@
 (function (root) {
   const A = root.Agility, R = Math.random, KEEP = 40, MOST = 800, LAID = 2; // raise LAID whenever the courses change
   // seats: [{ me, dog, kind, bot }], one for each dog in the race. online: dogs may run while someone else is buying.
-  function newSeason(seats, N, online) {
-    const S = { v: 6, laid: LAID, id: Math.floor(R() * 1e9), online: !!online, N: { ...N }, seats, pts: seats.map(() => 0), history: [], dogs: null, seq: 0 };
+  // plan: the season's courses in order, as places in Agility.COURSES
+  function newSeason(seats, N, online, plan) {
+    const S = { v: 6, laid: LAID, id: Math.floor(R() * 1e9), online: !!online, plan: A.cleanPlan(plan) || [...A.SETS[0].plan], N: { ...N }, seats, pts: seats.map(() => 0), history: [], dogs: null, seq: 0 };
     startRace(S, 0); return S;
   }
+  const lastRace = S => S.race === S.plan.length - 1, seasonOver = S => S.over && lastRace(S);
   function startRace(S, n) {
-    S.dogs = S.seats.map((s, i) => A.newDog(S.N, R, s.kind, n, S.dogs && A.allCards(S.dogs[i])));
+    S.dogs = S.seats.map((s, i) => A.newDog(S.N, R, s.kind, S.plan[n], S.dogs && A.allCards(S.dogs[i])));
     Object.assign(S, { race: n, market: A.newMarket(S.N, R), over: false, rank: null, queue: [], round: 0, shopq: [], ev: [], log: [], go: null, tape: S.seats.map(() => [[]]) });
     run(S);
   }
@@ -26,7 +28,7 @@
   // A go is over: the next dog can run, and this one joins the line to buy
   function finishGo(S, i) {
     const d = S.dogs[i]; entry(S, i); S.queue.shift(); S.go = null; if (S.tape) S.tape[i].push([]);
-    if (selling(S) && d.credit > 0 && !(S.race === 3 && A.done(d))) S.shopq.push(i); else A.closeShop(d); // nothing to buy for after your last race
+    if (selling(S) && d.credit > 0 && !(lastRace(S) && A.done(d))) S.shopq.push(i); else A.closeShop(d); // nothing to buy for after your last race
   }
   const lastEntry = (S, i) => S.log.findLast(g => g.i === i);
   function bought(S, i, c) { const g = lastEntry(S, i); if (g) g.got.push(code(c)); }
@@ -56,6 +58,7 @@
   }
   // A saved season. If the courses have changed since, the spaces in it no longer match: start that race again with the same decks, and drop the replay of a finished one.
   function resume(S) {
+    S.plan = A.cleanPlan(S.plan) || [...A.SETS[0].plan]; // seasons saved before there was a choice of courses
     if (S.laid !== LAID) { S.laid = LAID; if (S.over) S.tape = null; else return startRace(S, S.race); }
     run(S);
   }
@@ -87,7 +90,7 @@
     }
     run(S); return true;
   }
-  function next(S) { if (!S.over || S.race >= 3) return false; startRace(S, S.race + 1); return true; }
+  function next(S) { if (!S.over || lastRace(S)) return false; startRace(S, S.race + 1); return true; }
   // The computer runs a dog while its player is away
   function setAway(S, i, away) { if (!S.seats[i] || S.seats[i].bot || !!S.seats[i].away === away) return false; S.seats[i].away = away; if (away) run(S); return true; }
 
@@ -108,13 +111,14 @@
       const named = new Map(A.SHOP.filter(c => c[2]).map(c => [c[2], c[3]]));
       const card = c => { if (c.x) return { id: opt(c.id), v: 0, x: 1 }; if (!/^[LR]$/.test(c.side) || !/^[SNCB]{0,5}$/.test(c.icons)) throw 0; const o = { id: int(c.id), side: c.side, v: int(c.v, 0, 9), icons: c.icons }; if (c.cost) o.cost = int(c.cost, 1, 9); if (c.name) { if (!named.has(c.name)) throw 0; o.name = c.name; if (named.get(c.name)) o.fx = named.get(c.name); } return o; };
       const said = t => { const s = String(t).slice(0, 40), m = /^(?:(.+) )?[LR]\d[SNCB]{0,5}$/.exec(s); if (!m || (m[1] && !named.has(m[1]))) throw 0; return s; };
-      const n = list(v.seats, s => s, 6).length, seat = x => int(x, 0, n - 1), race = int(v.race, 0, 3), end = A.CELLS[race].length - 1, N = {};
+      const n = list(v.seats, s => s, 6).length, seat = x => int(x, 0, n - 1), plan = A.cleanPlan(v.plan); if (!plan) throw 0;
+      const race = int(v.race, 0, plan.length - 1), course = plan[race], end = A.CELLS[course].length - 1, N = {};
       for (const k in A.NUMBERS) N[k] = typeof A.NUMBERS[k] === 'number' ? int(v.N[k], 0, 20) : v.N[k] === 'off' ? 'off' : 'on';
       if (n < 2) throw 0; const me = seat(v.me);
-      const dog = d => ({ kind: known(d.kind, A.DOGS), course: race, pos: int(d.pos, 0, end), side: d.side === 'L' || d.side === 'R' ? d.side : null, wait: !!d.wait, out: !!d.out, ...Object.fromEntries(['boost', 'zoom', 'free', 'extra', 'bond', 'credit', 'got', 'refusals', 'turns', 'n', 'last', 'bought'].map(k => [k, opt(d[k], 0, 9999)])), hand: list(d.hand, card), draw: list(d.draw, card), discard: list(d.discard, card) });
+      const dog = d => ({ kind: known(d.kind, A.DOGS), course, pos: int(d.pos, 0, end), side: d.side === 'L' || d.side === 'R' ? d.side : null, wait: !!d.wait, out: !!d.out, ...Object.fromEntries(['boost', 'zoom', 'free', 'extra', 'bond', 'credit', 'got', 'refusals', 'turns', 'n', 'last', 'bought'].map(k => [k, opt(d[k], 0, 9999)])), hand: list(d.hand, card), draw: list(d.draw, card), discard: list(d.discard, card) });
       const entry = g => ({ i: seat(g.i), cards: list(g.cards, said), ex: int(g.ex), calm: int(g.calm), end: ['out', 'refused'].includes(g.end) ? g.end : '', gone: opt(g.gone), got: list(g.got, said), fresh: list(g.fresh, x => int(x)) });
       const seats = v.seats.map(s => ({ me: cleanName(s.me, 14) || 'Friend', dog: cleanName(s.dog, 12) || 'Dog', kind: known(s.kind, A.DOGS), bot: !!s.bot, away: !!s.away }));
-      const ranks = r => list(r, x => int(x, 1, n), 6), o = { v: 6, id: int(v.id), online: true, N, seats, me, race, over: !!v.over, round: int(v.round), seq: int(v.seq), pts: list(v.pts, x => int(x, 0, 99), 6), rank: v.rank ? ranks(v.rank) : null, history: list(v.history, ranks, 4),
+      const ranks = r => list(r, x => int(x, 1, n), 6), o = { v: 6, id: int(v.id), online: true, plan, N, seats, me, race, over: !!v.over, round: int(v.round), seq: int(v.seq), pts: list(v.pts, x => int(x, 0, 99), 6), rank: v.rank ? ranks(v.rank) : null, history: list(v.history, ranks, plan.length),
         dogs: list(v.dogs, dog, 6), market: { row: list(v.market.row, card, 12) }, queue: list(v.queue, seat, 6), shopq: list(v.shopq, x => x === 'end' ? x : seat(x), 12), log: list(v.log, entry, 20), go: v.go ? entry(v.go) : null,
         ev: list(v.ev, e => e.no ? { n: int(e.n), i: seat(e.i), no: true } : { n: int(e.n), i: seat(e.i), from: int(e.from, 0, end), to: int(e.to, 0, end), x: int(e.x), c: int(e.c), w: !!e.w }, MOST),
         tape: v.over && v.tape ? list(v.tape, d => list(d, g => list(g, x => int(x, -1, end))), 6) : null };
@@ -131,5 +135,5 @@
     const names = NAMES.filter(n => !taken.includes(n.toLowerCase()));
     return [...people.map(({ me, dog, kind }) => ({ me, dog, kind, bot: false })), ...rest.slice(0, total - people.length).map((kind, i) => ({ me: '', dog: names[i], kind, bot: true }))];
   }
-  root.Flow = { newSeason, resume, act, next, setAway, view, cleanView, cleanName, fill, running };
+  root.Flow = { newSeason, lastRace, seasonOver, resume, act, next, setAway, view, cleanView, cleanName, fill, running };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

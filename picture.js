@@ -34,14 +34,15 @@
     c.restore(); c.strokeStyle = INK; c.lineWidth = 3; c.beginPath(); c.roundRect(M, sceneTop, W - 2 * M, sceneH, 22); c.stroke();
 
     // the table
-    const races = dogs[0].races.length, right = W - M - 24, col = r => right - 128 - (races - 1 - r) * 78; c.font = `400 26px ${BODY}`; c.fillStyle = SOFT; c.textAlign = 'center';
-    for (let r = 0; r < races; r++) c.fillText(`Race ${r + 1}`.replace('Race ', r ? '' : 'Race '), col(r) - (r ? 0 : 32), top - 20); c.textAlign = 'right'; c.fillText('Points', right, top - 20);
+    // long seasons get narrower columns, with plain numbers
+    const races = dogs[0].races.length, right = W - M - 24, gap = Math.min(78, 390 / races), small = races > 5, col = r => right - 128 - (races - 1 - r) * gap; c.font = `400 26px ${BODY}`; c.fillStyle = SOFT; c.textAlign = 'center';
+    for (let r = 0; r < races; r++) c.fillText(`${r ? '' : 'Race '}${r + 1}`, col(r) - (r ? 0 : 32), top - 20); c.textAlign = 'right'; c.fillText('Points', right, top - 20);
     for (const [j, d] of dogs.entries()) {
       const y = top + j * ROW, mid = y + (ROW - 10) / 2; c.beginPath(); c.roundRect(M, y, W - 2 * M, ROW - 10, 18); c.fillStyle = '#fff'; c.fill(); c.strokeStyle = '#cfcac6'; c.lineWidth = 2; c.stroke();
       if (d.n < 4) await rosette(c, d.n, M + 52, y + 7, 88); else { c.font = `650 40px ${HEAD}`; c.fillStyle = INK; c.textAlign = 'center'; c.fillText(d.n, M + 52, mid + 14); }
       const head = await load(`heads/${d.kind}.webp`), R = 38, hx = M + 146; c.save(); c.beginPath(); c.arc(hx, mid, R, 0, 7); c.clip(); c.drawImage(head, hx - R, mid - R, 2 * R, 2 * R); c.restore(); c.beginPath(); c.arc(hx, mid, R, 0, 7); c.strokeStyle = d.col; c.lineWidth = 6; c.stroke();
       const x = hx + 58, room = col(0) - 40 - x; c.textAlign = 'left'; c.fillStyle = INK; c.font = `800 34px ${BODY}`; c.fillText(fit(c, d.name, room), x, d.who ? mid - 2 : mid + 12); if (d.who) { c.font = `400 27px ${BODY}`; c.fillStyle = SOFT; c.fillText(fit(c, d.who, room), x, mid + 34); }
-      c.textAlign = 'center'; c.font = `400 28px ${BODY}`; c.fillStyle = SOFT; d.races.forEach((n, r) => c.fillText(nth(n), col(r), mid + 10));
+      c.textAlign = 'center'; c.font = `400 28px ${BODY}`; c.fillStyle = SOFT; d.races.forEach((n, r) => c.fillText(small ? n : nth(n), col(r), mid + 10));
       c.textAlign = 'right'; c.font = `650 46px ${HEAD}`; c.fillStyle = INK; c.fillText(d.pts, right, mid + 15);
     }
     return new Promise((ok, no) => can.toBlob(b => b ? ok(b) : no(new Error('No picture')), 'image/jpeg', .92));

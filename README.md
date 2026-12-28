@@ -1,14 +1,14 @@
 # Weave Got This
 
 A dog agility card race for one to six people, in development. Choose a breed, build a deck of cards and race a season of
-four courses. Computer dogs fill the empty places.
+courses, from a ready-made set or your own choice. Computer dogs fill the empty places.
 
 Plain HTML, CSS and JavaScript with no build step: GitHub Pages serves the repository as it is. Run it locally with any web
 server, such as `python3 -m http.server`.
 
 | File | What it does |
 | --- | --- |
-| `engine.js` | The rules, numbers, breeds and computer dogs |
+| `engine.js` | The rules, numbers, breeds, courses, sets of courses and computer dogs |
 | `flow.js` | Whose go it is, who is buying, and what each player may see |
 | `table.js`, `net.js` | Playing with friends |
 | `index.html`, `game.css` | The pages |
@@ -18,7 +18,7 @@ server, such as `python3 -m http.server`.
 | `update.js` | Loads a new release by itself, only on the start page |
 | `picture.js` | The final standings as a picture to share |
 | `install.js` | The Install button on the start page, and the steps for each device |
-| `sim.mjs` | Test seasons between computer dogs: `node sim.mjs dogs 200` |
+| `sim.mjs` | Test seasons between computer dogs: `node sim.mjs dogs 200`, or `node sim.mjs dogs 200 '{}' speed` for another set of courses |
 
 One player hosts, and sends friends a link or a five-character code. The host's device runs the game and sends each player only
 their own hand. Devices connect directly with [PeerJS](https://peerjs.com), whose free public server only introduces them. Some

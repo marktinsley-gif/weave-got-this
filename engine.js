@@ -1,4 +1,4 @@
-// Rules of the four-dogs trial. No drawing in here, so the same file runs the page and the test simulations.
+// The rules of the game. No drawing in here, so the same file runs the page and the test simulations.
 (function (root) {
   // Mark's rules: 3 cards a go, draw 1 per card, extras add Excited cards, choose discards, decks carry over, what each icon is about.
   // Everything else here is a guess to be changed freely.
@@ -50,13 +50,41 @@
     zoom: 'Every later card this go gets +1 speed.',
     clean: 'Clears the whole of any obstacle in front of the dog, then runs on 3 spaces.',
   };
-  // The four races. Numbers are spaces of open ground.
+  // Every course. In a track, numbers are spaces of open ground. At most 79 spaces from start to finish, so the whole course fits on a phone's screen.
+  // Saved seasons and tables of friends name a course by its place in this list: add new ones at the end, and never move or remove one.
+  // leans: the trait a course helps a little. More jumps help Speed; weaves, tunnels and seesaws help Nimble; open ground, tunnels and A-frames help Calm;
+  // slow courses with many goes, and so more buying, help Bond. Tests of every set are in the balance folder.
   const COURSES = [
-    [5, 'jump', 4, 'jump', 4, 'tunnel', 5, 'weaves', 4, 'jump', 3, 'aframe', 4, 'jump', 6, 'jump', 4, 'jump', 4],
-    [4, 'jump', 3, 'tunnel', 4, 'jump', 3, 'weaves', 4, 'seesaw', 4, 'jump', 3, 'aframe', 4, 'jump', 2, 'jump', 4, 'tunnel', 3, 'jump', 6, 'jump', 3],
-    [4, 'jump', 2, 'jump', 3, 'aframe', 3, 'tunnel', 3, 'weaves12', 3, 'jump', 2, 'seesaw', 3, 'jump', 2, 'jump', 5, 'tunnel', 3, 'jump', 2, 'aframe', 3, 'jump', 2, 'jump', 3],
-    [3, 'jump', 1, 'jump', 2, 'seesaw', 2, 'weaves', 3, 'tunnel', 2, 'jump', 2, 'aframe', 2, 'jump', 1, 'jump', 4, 'weaves12', 2, 'jump', 2, 'tunnel', 2, 'seesaw', 2, 'jump', 1, 'aframe', 2, 'jump', 1, 'jump', 5, 'jump', 3],
+    { name: 'Village Green', track: [5, 'jump', 4, 'jump', 4, 'tunnel', 5, 'weaves', 4, 'jump', 3, 'aframe', 4, 'jump', 6, 'jump', 4, 'jump', 4] },
+    { name: 'Club Night', track: [4, 'jump', 3, 'tunnel', 4, 'jump', 3, 'weaves', 4, 'seesaw', 4, 'jump', 3, 'aframe', 4, 'jump', 2, 'jump', 4, 'tunnel', 3, 'jump', 6, 'jump', 3] },
+    { name: 'County Show', track: [4, 'jump', 2, 'jump', 3, 'aframe', 3, 'tunnel', 3, 'weaves12', 3, 'jump', 2, 'seesaw', 3, 'jump', 2, 'jump', 5, 'tunnel', 3, 'jump', 2, 'aframe', 3, 'jump', 2, 'jump', 3] },
+    { name: 'Championship Final', track: [3, 'jump', 1, 'jump', 2, 'seesaw', 2, 'weaves', 3, 'tunnel', 2, 'jump', 2, 'aframe', 2, 'jump', 1, 'jump', 4, 'weaves12', 2, 'jump', 2, 'tunnel', 2, 'seesaw', 2, 'jump', 1, 'aframe', 2, 'jump', 1, 'jump', 5, 'jump', 3] },
+    { name: 'Mill Lane', track: [4, 'jump', 5, 'tunnel', 4, 'jump', 4, 'weaves', 3, 'aframe', 5, 'jump', 3, 'jump', 5, 'jump', 2, 'seesaw', 6] },
+    { name: 'Riverside', track: [5, 'jump', 3, 'jump', 4, 'aframe', 4, 'tunnel', 3, 'jump', 4, 'seesaw', 3, 'jump', 4, 'weaves', 4, 'jump', 3, 'jump', 5, 'tunnel', 4, 'jump', 3] },
+    { name: 'Castle Grounds', track: [3, 'jump', 3, 'tunnel', 3, 'jump', 2, 'jump', 4, 'weaves12', 4, 'aframe', 3, 'jump', 3, 'tunnel', 3, 'seesaw', 3, 'jump', 2, 'jump', 4, 'aframe', 3, 'jump', 3] },
+    { name: 'Winter Gala', track: [4, 'jump', 2, 'jump', 2, 'aframe', 3, 'weaves12', 2, 'jump', 3, 'seesaw', 2, 'jump', 1, 'jump', 3, 'tunnel', 3, 'jump', 2, 'weaves', 3, 'aframe', 2, 'jump', 2, 'tunnel', 2, 'jump', 1, 'jump', 4, 'jump', 2] },
+    { name: 'Long Meadow', leans: 'S', track: [5, 'jump', 4, 'jump', 3, 'jump', 5, 'tunnel', 4, 'jump', 4, 'weaves', 4, 'jump', 3, 'jump', 5, 'jump', 4, 'jump', 5] },
+    { name: 'Hurdle Hill', leans: 'S', track: [4, 'jump', 2, 'jump', 3, 'jump', 4, 'weaves', 3, 'jump', 2, 'jump', 4, 'tunnel', 4, 'jump', 3, 'jump', 5, 'aframe', 4, 'jump', 2, 'jump', 3, 'jump', 5, 'jump', 4] },
+    { name: 'Twist and Turn', leans: 'N', track: [4, 'jump', 4, 'weaves', 3, 'tunnel', 4, 'seesaw', 4, 'jump', 4, 'weaves', 3, 'tunnel', 5, 'jump', 3, 'seesaw', 5] },
+    { name: 'Pole Position', leans: 'N', track: [3, 'weaves', 3, 'jump', 3, 'seesaw', 3, 'tunnel', 4, 'weaves12', 3, 'jump', 3, 'aframe', 3, 'weaves', 4, 'tunnel', 3, 'jump', 3, 'seesaw', 5, 'jump', 3] },
+    { name: 'Rabbit Run', leans: 'C', track: [6, 'tunnel', 5, 'jump', 4, 'aframe', 6, 'jump', 4, 'tunnel', 5, 'weaves', 5, 'jump', 5, 'aframe', 3, 'jump', 5] },
+    { name: 'Cool Heads', leans: 'C', track: [5, 'tunnel', 4, 'aframe', 3, 'jump', 4, 'tunnel', 5, 'weaves', 4, 'jump', 3, 'jump', 3, 'tunnel', 6, 'aframe', 4, 'seesaw', 4, 'jump', 3, 'jump', 5, 'jump', 4] },
+    { name: 'Side by Side', leans: 'B', track: [4, 'aframe', 4, 'jump', 4, 'seesaw', 5, 'weaves', 4, 'aframe', 3, 'jump', 5, 'seesaw', 4, 'aframe', 5] },
+    { name: 'The Long Haul', leans: 'B', track: [3, 'seesaw', 4, 'aframe', 3, 'weaves', 4, 'jump', 3, 'aframe', 4, 'tunnel', 4, 'seesaw', 3, 'weaves12', 3, 'aframe', 4, 'jump', 3, 'seesaw', 4] },
   ];
+  // Ready-made seasons, each course longer than the one before
+  const SETS = [
+    { key: 'classic', name: 'Classic', about: 'A balanced season. Best for your first.', plan: [0, 1, 2, 3] },
+    { key: 'tour', name: 'Grand tour', about: 'Also balanced, on four different courses.', plan: [4, 5, 6, 7] },
+    { key: 'speed', name: 'Speed', leans: 'S', about: 'More jumps, so Speed helps a little more.', plan: [0, 8, 2, 9] },
+    { key: 'nimble', name: 'Nimble', leans: 'N', about: 'More weaves and seesaws, so Nimble helps a little more.', plan: [10, 5, 2, 11] },
+    { key: 'calm', name: 'Calm', leans: 'C', about: 'Tunnels and open ground, so Calm helps a little more.', plan: [12, 1, 6, 13] },
+    { key: 'bond', name: 'Bond', leans: 'B', about: 'Slower courses with more time to buy cards, so Bond helps a little more.', plan: [14, 5, 15, 3] },
+  ];
+  const MOST_RACES = 8;
+  // A season's courses that came from a saved game or another device, checked. Null if they make no sense.
+  const cleanPlan = p => Array.isArray(p) && p.length >= 1 && p.length <= MOST_RACES && p.every(c => Number.isInteger(c) && c >= 0 && c < COURSES.length) ? [...p] : null;
+  const setOf = plan => SETS.find(s => s.plan.join() === plan.join()) || null;
   const COLS = 9;
   function build(course) {
     const c = [{ t: 'start' }];
@@ -71,7 +99,9 @@
     c.forEach((x, i) => { if (i && i % COLS === 0 && x.t === 'ground') x.bend = (i / COLS) % 2 ? 'R' : 'L'; });
     return c;
   }
-  const CELLS = COURSES.map(build);
+  const CELLS = COURSES.map(c => build(c.track));
+  // Different courses at random, the shortest first so that the season builds up
+  const randomPlan = (n, rnd) => shuffle(COURSES.map((_, i) => i), rnd).slice(0, n).sort((a, b) => CELLS[a].length - CELLS[b].length);
   const cells = d => CELLS[d.course], END = d => CELLS[d.course].length - 1;
 
   function shuffle(a, rnd) {
@@ -298,5 +328,5 @@
     while ((c = pickBuy(d, m))) { buy(d, m, c, N, rnd); bought.push(c); }
     closeShop(d); return { bought };
   }
-  root.Agility = { NUMBERS, POINTS, DOGS, SHOP, COURSES, CELLS, COLS, STYLE, END, card, has, newDog, allCards, step, fits, stuck, playCard, canStop, endTurn, refuse, done, compare, newMarket, stock, order, endRound, STANDARDS, affordable, buy, closeShop, shop, FX, liking, options, takeTurn, pickBuy };
+  root.Agility = { NUMBERS, POINTS, DOGS, SHOP, COURSES, SETS, MOST_RACES, cleanPlan, setOf, randomPlan, CELLS, COLS, STYLE, END, card, has, newDog, allCards, step, fits, stuck, playCard, canStop, endTurn, refuse, done, compare, newMarket, stock, order, endRound, STANDARDS, affordable, buy, closeShop, shop, FX, liking, options, takeTurn, pickBuy };
 })(typeof globalThis !== 'undefined' ? globalThis : this);
