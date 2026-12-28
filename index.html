@@ -50,7 +50,7 @@ const ABOUT = {
   dalmatian: 'Big strides. It starts with more 4s and 5s than any other breed, but not many icons.',
   papillon: 'Tiny and quick to learn. It starts with only 9 cards, so the cards you buy turn up sooner, and so do the Excited ones.',
   cavapoo: 'Bouncy, fast and devoted, and nimble enough. Also a bit crazy: it has no Calm cards at all.' };
-const FIELDS = [['bends', 'Bends', [['on', 'Wrong side loses 1 space'], ['off', 'No effect']]], ['out', 'Disqualified at', [[3, '3 refusals'], [2, '2 refusals'], [0, 'Never']]], ['speedBoost', 'Speed icon adds', [1, 2]], ['calmTrash', 'Excited cards each Calm removes', [1, 2]], ['nimblePoles', 'Extra poles each Nimble passes', [0, 1, 2]], ['market', 'Cards on sale', [6, 8]], ['buying', 'Buying cards', [['on', 'After each go'], ['off', 'None']]]];
+const FIELDS = [['bends', 'Bends', [['on', 'Wrong side loses 1 space'], ['off', 'No effect']]], ['out', 'Eliminated at', [[3, '3 refusals'], [2, '2 refusals'], [0, 'Never']]], ['speedBoost', 'Speed icon adds', [1, 2]], ['calmTrash', 'Excited cards each Calm removes', [1, 2]], ['nimblePoles', 'Extra poles each Nimble passes', [0, 1, 2]], ['market', 'Cards on sale', [6, 8]], ['buying', 'Buying cards', [['on', 'After each go'], ['off', 'None']]]];
 // ---- names and screens ----
 const TITLE = 'Weave Got This', IDEAS = 'Biscuit Pepper Bramble Scout Pickle Waffle Rocket Juno Mabel Ziggy Teasel Widget'.split(' ');
 const esc = t => t.replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -182,7 +182,7 @@ function balk(i, spaces, u) {
   const skid = u > .2 && u < .5 ? Math.sin((u - .2) / .3 * Math.PI) : 0;
   return [x + q.x + no * 11, y + q.y, q.s * (1 + .1 * skid), no * 14 - skid * 13];
 }
-const signed = (out, x, y, u) => { const word = out ? 'Disqualified' : 'Refusal!', w = out ? 236 : 158, k = Math.min(1, Math.max(0, (u - .2) / .1)), s = k < 1 ? k * 1.12 : 1, top = y > 112 ? y - 78 : y + 78;
+const signed = (out, x, y, u) => { const word = out ? 'Eliminated' : 'Refusal!', w = out ? 236 : 158, k = Math.min(1, Math.max(0, (u - .2) / .1)), s = k < 1 ? k * 1.12 : 1, top = y > 112 ? y - 78 : y + 78;
   return k ? `<g class="sign" transform="translate(${Math.max(w / 2 + 6, Math.min(894 - w / 2, x)).toFixed(1)} ${top.toFixed(1)}) scale(${s.toFixed(2)})"><rect x="${-w / 2}" y="-26" width="${w}" height="52" rx="26" fill="#b3261e" stroke="#fff" stroke-width="4"/><text text-anchor="middle" y="13" font-size="37" font-weight="700" fill="#fff">${word}</text></g>` : ''; };
 function refusal(i, out) { const [x, y] = xy(place[i]); return play(i, BALK, u => { show(i, ...balk(i, place, u)); $('front').innerHTML = signed(out, x, y, u); }, () => put(place)); }
 
@@ -242,7 +242,7 @@ $('replay').onclose = () => { film = 0; };
 const sideName = { L: 'left', R: 'right' }, spaces = n => n === 1 ? '1 space' : n + ' spaces', times = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`, nth = n => ['1st', '2nd', '3rd', '4th', '5th', '6th'][n - 1];
 const short = c => (c.name ? c.name + ' ' : '') + c.side + c.v + (c.icons ? ' ' + [...c.icons].map(k => ICON[k][0]).join(' ') : '');
 function nextText(d) {
-  const C = A.CELLS[d.course], N = S.N; if (d.out) return 'Your dog is disqualified.'; if (d.pos >= C.length - 1) return `Over the finish line${soFar(d) ? `, ${nth(lies(d))} so far. Places aren’t settled until the round ends.` : '.'}`;
+  const C = A.CELLS[d.course], N = S.N; if (d.out) return 'Your dog is eliminated.'; if (d.pos >= C.length - 1) return `Over the finish line${soFar(d) ? `, ${nth(lies(d))} so far. Places aren’t settled until the round ends.` : '.'}`;
   if (d.wait) return 'On the seesaw. Wait for it to tip: your go ends here.';
   let i = d.pos + 1, bend = ''; while (C[i].t === 'ground') { if (C[i].bend && N.bends === 'on' && !bend) bend = ` There is a ${sideName[C[i].bend]}-hand bend on the way.`; i++; }
   const gap = i - d.pos - 1, t = C[i].t, w = gap ? `, ${spaces(gap + 1)} away` : ', on the next space';
@@ -296,7 +296,7 @@ function draw(move = true) {
   if (shop) t = shopText(me) + (S.queue[0] === seat ? ' Then it’s your go again.' : '');
   else if (!going || busy) t = waitText();
   else if (drop) t = `Tap the cards you want to discard, then confirm. You draw back up to ${N.hand}.${me.hand.length > N.hand ? ` Discard at least ${me.hand.length - N.hand}.` : ''}`;
-  else if (asking) t = `A refusal ends your go without buying. ${ex ? `${times(ex, 'Excited card')} leave your deck for good.` : ''} You discard the rest and draw ${N.hand} new cards.${N.out && me.refusals + 1 >= N.out ? ' This one disqualifies you, so you score 0 for this race.' : ''}`;
+  else if (asking) t = `A refusal ends your go without buying. ${ex ? `${times(ex, 'Excited card')} leave your deck for good.` : ''} You discard the rest and draw ${N.hand} new cards.${N.out && me.refusals + 1 >= N.out ? ' This one eliminates you, so you score 0 for this race.' : ''}`;
   else if (!t && me.wait) t = 'The seesaw is tipping. End your go.';
   else if (!t && stuck) t = can ? 'No card in your hand fits, so end your go.' : 'No card in your hand fits and you haven’t played enough cards, so your dog refuses.';
   else if (!t && can) t = 'You can end your go now. ' + (me.free ? `Your next ${times(me.free, 'extra card')} add${me.free === 1 ? 's' : ''} no Excited card.` : 'Each extra card adds an Excited card to your discard pile.');
@@ -337,7 +337,7 @@ let seen = ''; try { seen = localStorage.getItem(KEY + '-seen') || ''; } catch (
 const raceKey = () => [S.id, S.race, ...S.kinds, ...S.pts].join();
 // ---- results, shown over the page when a race ends: the race first, then the season so far ----
 const pair = () => `${esc(S.names.me)} and ${PACK[seat].dog}`, won = i => S.dogs[i].out ? 0 : A.POINTS[S.rank[i] - 1], placed = (pts, i) => 1 + pts.filter(x => x > pts[i]).length;
-const headline = season => season ? `Season over: ${pair()} finish ${nth(placed(S.pts, seat))}` : S.dogs[seat].out ? `${pair()} are disqualified in race ${S.race + 1}` : `${pair()} finish ${nth(S.rank[seat])} in race ${S.race + 1}`;
+const headline = season => season ? `Season over: ${pair()} finish ${nth(placed(S.pts, seat))}` : S.dogs[seat].out ? `${pair()} are eliminated in race ${S.race + 1}` : `${pair()} finish ${nth(S.rank[seat])} in race ${S.race + 1}`;
 // Online, the host moves everyone on. A friend's button only closes the results.
 function startNextRace() { $('results').close(); if (T) { if (F.lastRace(S)) return leaveSeason(); if (!guest()) T.next(); return scrollTo(0, 0); } if (F.lastRace(S)) { setFor = 'solo'; return go('new'); } F.next(G); save(); receive(F.view(G, 0)); scrollTo(0, 0); }
 function results(step) {
@@ -345,7 +345,7 @@ function results(step) {
   const sorted = pts => [...ids].sort((a, b) => pts[b] - pts[a] || a - b), order = season ? sorted(S.pts) : [...ids].sort((a, b) => S.rank[a] - S.rank[b]);
   const badge = n => n < 4 ? Art.rosette(['gold', 'silver', 'bronze'][n - 1], Art.count(n)) : `<b>${n}</b>`;
   const row = i => { const d = S.dogs[i], n = season ? placed(S.pts, i) : S.rank[i], out = !season && d.out;
-    return `<li class="${i === seat ? 'me' : ''}" style="--c:${PACK[i].col}"><span class="at" role="img" aria-label="${out ? 'Disqualified' : nth(n)}">${out ? '<b>–</b>' : badge(n)}</span><img src="heads/${d.kind}.webp" alt=""><span class="who"><b>${PACK[i].name}</b>${[T && PACK[i].who, !season && (out ? 'Disqualified' : d.refusals ? times(d.refusals, 'refusal') : 'Clear round')].filter(Boolean).map((t, k) => k ? ', ' + t.toLowerCase() : t).join('').replace(/^.+$/, '<small>$&</small>')}${season || out ? '' : `<small>${d.turns} go${d.turns === 1 ? '' : 'es'}, ${times(d.last, 'card')} last</small>`}</span>${season ? `<span class="plus">+${won(i)}</span><span class="pts"><b>${S.pts[i]}</b></span>` : `<span class="pts"><b>+${won(i)}</b></span>`}</li>`; };
+    return `<li class="${i === seat ? 'me' : ''}" style="--c:${PACK[i].col}"><span class="at" role="img" aria-label="${out ? 'Eliminated' : nth(n)}">${out ? '<b>–</b>' : badge(n)}</span><img src="heads/${d.kind}.webp" alt=""><span class="who"><b>${PACK[i].name}</b>${[T && PACK[i].who, !season && (out ? 'Eliminated' : d.refusals ? times(d.refusals, 'refusal') : 'Clear round')].filter(Boolean).map((t, k) => k ? ', ' + t.toLowerCase() : t).join('').replace(/^.+$/, '<small>$&</small>')}${season || out ? '' : `<small>${d.turns} go${d.turns === 1 ? '' : 'es'}, ${times(d.last, 'card')} last</small>`}</span>${season ? `<span class="plus">+${won(i)}</span><span class="pts"><b>${S.pts[i]}</b></span>` : `<span class="pts"><b>+${won(i)}</b></span>`}</li>`; };
   const top = ids.filter(i => placed(S.pts, i) === 1), names = top.map(i => PACK[i].name);
   box.innerHTML = `<h2 id="rhead">${season ? last ? 'Final standings' : 'Season standings' : `Race ${S.race + 1} results`}</h2><p>${season ? last ? `${names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]} share` : `${names[0]} wins`} the season.` : `After race ${S.race + 1} of ${S.plan.length}. Next: ${A.COURSES[S.plan[S.race + 1]].name}.${guest() ? ` ${hostName()} starts the next race.` : ''}` : `${headline(false)}.`}</p><div class="cols" aria-hidden="true">${season ? '<span>This race</span><span>Total</span>' : '<span>Points</span>'}</div><ol class="${step}">${order.map(row).join('')}</ol>${season ? canReplay() ? '<button id="again2">Watch the race again</button>' : '' : '<p class="how">Fewest refusals wins, then fewest goes, then fewest cards on the last go. Dogs still level share the place and its points.</p>'}<div class="bt">${season ? `<button id="back">Race results</button><button class="go" id="on">${last ? 'See the winners' : guest() ? 'Close' : `Start race ${S.race + 2}`}</button>` : '<button class="go" id="on">See the standings</button>'}</div>`;
   $('on').onclick = !season ? () => results('season') : last ? finale : startNextRace; if (season) { $('back').onclick = () => results('race'); if (canReplay()) $('again2').onclick = replay; }
@@ -485,7 +485,7 @@ function waitText() {
   return buyer !== undefined ? un(`${PACK[buyer].who} is buying cards.${stay}`) : '';
 }
 const logLine = g => { const own = g.i === seat, words = t => { const m = /^(?:(.+) )?([LR]\d)([SNCB]*)$/.exec(t); return (m[1] ? m[1] + ' ' : '') + m[2] + (m[3] ? ' ' + [...m[3]].map(k => ICON[k][0]).join(' ') : ''); };
-  return `<p><b>${own ? 'You' : PACK[g.i].name}:</b> ${[g.cards.map(words).join(', '), g.ex && `gained ${times(g.ex, 'Excited card')}`, g.calm && `calmed away ${g.calm}`, g.end && 'refused' + (g.gone ? `, removing ${times(g.gone, 'Excited card')}` : '') + (g.end === 'out' ? own ? ' and are disqualified' : ' and is disqualified' : ''), g.got.length && `bought ${g.got.map(words).join(' and ')}`].filter(Boolean).join('; ')}</p>`; };
+  return `<p><b>${own ? 'You' : PACK[g.i].name}:</b> ${[g.cards.map(words).join(', '), g.ex && `gained ${times(g.ex, 'Excited card')}`, g.calm && `calmed away ${g.calm}`, g.end && 'refused' + (g.gone ? `, removing ${times(g.gone, 'Excited card')}` : '') + (g.end === 'out' ? own ? ' and are eliminated' : ' and is eliminated' : ''), g.got.length && `bought ${g.got.map(words).join(' and ')}`].filter(Boolean).join('; ')}</p>`; };
 // Every choice goes to whoever runs the game: this page when you play alone or host, otherwise the host's device
 function ask(a) {
   if (Date.now() - sent < 4000) return; // still waiting to hear back about the last one

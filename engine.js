@@ -5,7 +5,7 @@
   // contact: the A-frame needs a card this slow or slower to come down
   const NUMBERS = {
     hand: 5, minPlay: 3, jump: 3, contact: 2, tunnelRun: 2, tunnelExcited: 1,
-    out: 3,           // this many refusals disqualifies the dog; 0 = never
+    out: 3,           // this many refusals eliminates the dog; 0 = never
     bends: 'on',      // a card of the wrong side loses a space going round a bend
     speedBoost: 1,    // each Speed icon adds this to the next card you play
     flyRun: 3,        // extra spaces a Speed card runs after clearing a jump
@@ -220,7 +220,7 @@
     if (N.out && d.refusals >= N.out) d.out = true;
     return { removed };
   }
-  // Disqualified dogs come last (furthest along first), then fewest refusals, fewest turns, fewest cards in the last turn
+  // Eliminated dogs come last (furthest along first), then fewest refusals, fewest turns, fewest cards in the last turn
   function compare(a, b) {
     if (a.out || b.out) return a.out - b.out || b.pos - a.pos;
     return a.refusals - b.refusals || a.turns - b.turns || a.last - b.last;
