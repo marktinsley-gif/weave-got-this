@@ -2,7 +2,7 @@
 // Each table object has: role, code, people, you, status, act(a), rename(p), leave(). show(kind, data) tells the page what changed:
 //   'lobby' (people changed), 'game' (a new view of the game), 'status' (connection), 'ended' (a reason to go back).
 (function (root) {
-  const F = root.Flow, KINDS = Object.keys(root.Agility.DOGS), VERSION = 1; // raise VERSION when devices on the old and new releases can't play together
+  const F = root.Flow, KINDS = Object.keys(root.Agility.DOGS), VERSION = 2; // raise VERSION when devices on the old and new releases can't play together
   const AWAY = 15000, AWAY_REOPENED = 45000, MAX = 6;
   const token = () => [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join('');
   const person = m => ({ me: F.cleanName(m.me, 14) || 'Friend', dog: F.cleanName(m.dog, 12) || 'Dog', kind: KINDS.includes(m.kind) ? m.kind : KINDS[0] });
@@ -12,7 +12,7 @@
     static async open(me, show, keep, saved) {
       const t = new Host(); Object.assign(t, { role: 'host', show, keep, code: saved ? saved.code : root.Net.makeCode(), G: saved ? saved.G : null, you: 0, status: 'on', timers: new Map(), closed: false });
       t.people = saved ? saved.people.map(p => ({ ...p, pid: null })) : [{ tok: token(), ...person(me), pid: null }];
-      if (saved && !t.G) t.people.length = 1; // nobody has a place until the season starts, so friends simply join again
+      if (t.G) F.resume(t.G); else if (saved) t.people.length = 1; // nobody has a place until the season starts, so friends simply join again
       t.net = await root.Net.host(t.code, { message: (pid, m) => t.hear(pid, m), gone: pid => t.gone(pid) });
       if (t.G) t.people.forEach((p, i) => { if (i && !t.G.seats[i].away) t.startAway(i, AWAY_REOPENED); });
       t.push(); return t;

@@ -13,7 +13,7 @@ h2,h3{font:var(--h);line-height:1.15}h2{font-size:26px;margin-bottom:10px}h3{fon
 .chip{position:relative;display:grid;justify-items:center;line-height:1.15;padding:3px 0 5px;border-radius:var(--r);background:var(--chip);font-size:13px}.chip img{width:44px;height:44px;border-radius:50%;border:4px solid var(--c);background:#fff;object-fit:cover}
 .chip b{position:absolute;left:2px;top:2px;font-size:13px;background:var(--c);color:#fff;border-radius:9px;padding:1px 5px}.chip span{font-weight:700;max-width:100%;overflow:hidden;white-space:nowrap}.chip small{font-size:13px;color:var(--soft)}
 .chip.me{box-shadow:inset 0 0 0 3px var(--c)}.chip.out{opacity:.5}.chip i{position:absolute;right:3px;top:4px;display:grid;gap:2px}.chip u{width:9px;height:9px;border-radius:50%;background:#e0281f;border:1.500px solid #fff}
-.ring{position:relative}.ring svg{display:block;width:100%;height:auto}.racers{position:absolute;inset:0}.dog{transition:transform .15s}svg text{font-family:var(--num)}
+.ring{position:relative}@media(min-width:900px){#game .ring{width:clamp(min(100%,440px),calc((100dvh - 156px)*var(--wide)),100%);margin:auto}}.ring svg{display:block;width:100%;height:auto}.racers{position:absolute;inset:0}.dog{transition:transform .15s}svg text{font-family:var(--num)}
 #track{background:var(--field);border-radius:var(--R);overflow:hidden;box-shadow:var(--edge)}
 #next{margin-top:8px;font-size:15px;line-height:1.35}#next svg{display:block;width:100%;background:var(--strip);border-radius:var(--r);margin-bottom:5px}.count{fill:var(--stripink)}
 #played{display:flex;flex-wrap:wrap;align-items:center;gap:4px;font-size:14px;color:var(--soft);min-height:30px;margin-top:4px}#played>span{min-width:30px;height:28px;border:2px dashed var(--line);border-radius:7px;font-weight:700;line-height:24px;text-align:center;padding:0 3px}#played .L,#played .R{border:2px solid currentColor}#played .ic{border:0;line-height:28px;padding:0 6px}
@@ -141,3 +141,11 @@ html:has(#results[open]){overflow:hidden}
 @media(max-width:380px){#results .who small{font-size:13px;letter-spacing:-.2px}}
 /* how the places were worked out, under the race results */
 .who small{display:block}#results .how{margin:-6px 0 14px;font-size:14px;color:var(--soft)}#results:not(.finale) .bt{position:sticky;bottom:0;background:#fff;box-shadow:0 0 0 6px #fff}#results .how+.bt{grid-template-columns:1fr}
+/* watching the race again */
+#again2{display:block;width:100%;min-height:46px;margin:-4px 0 10px;border:2px solid var(--ink);border-radius:var(--r);background:none;font-weight:700}
+#replay{width:min(860px,100vw);max-width:none;max-height:100dvh;padding:12px 14px 14px;border:2px solid var(--ink);border-radius:18px;background:#fff;color:var(--ink);font:16px/1.35 var(--body);overflow:auto}#replay::backdrop{background:#2f2b2cc0}
+.rehead{display:flex;align-items:baseline;justify-content:space-between;gap:12px}.rehead h2{font-size:24px;margin:0;white-space:nowrap}#reround{font-weight:700;text-align:right}
+.rechips{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;margin:8px 0}#replay .chip{grid-template-columns:1fr;justify-items:center;padding:3px 0 5px;font-size:13px}#replay .chip img{width:40px;height:40px;grid-row:auto}#replay .dog{transition:none}
+.reboard{border-radius:var(--R);box-shadow:var(--edge);overflow:hidden;width:min(100%,calc((100dvh - 236px)*1.35));margin:auto}#replay .bt{grid-template-columns:1fr 1fr;margin-top:10px}#replay .bt .go{grid-column:1/3}
+@media(min-width:700px){.reboard{width:min(100%,calc((100dvh - 270px)*1.3))}#replay .ring{width:min(100%,calc((100dvh - 240px)*var(--wide)));margin:auto}#replay .bt{grid-template-columns:1fr 1fr 1.6fr}#replay .bt .go{grid-column:auto}}
+@media(max-width:700px){#replay{width:100vw;height:100dvh;border:0;border-radius:0;margin:0}}

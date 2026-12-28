@@ -17,12 +17,12 @@
   const POINTS = [10, 7, 5, 3, 2, 1];
   // Card codes: side, speed, icons. S speed, C calm, N nimble, B bond
   const DOGS = {
-    jack: { name: 'Jack Russell', short: 'Jack', icon: 'SN', deck: 'L1 L2N L2S L3S L4N L4S R2C R2N R2B R3S R3N R4' },
+    jack: { name: 'Jack Russell', short: 'Jack', icon: 'SN', deck: 'L1B L2N L2S L3S L4N L4S R2C R2N R2B R3S R3N R4' },
     collie: { name: 'Border Collie', short: 'Collie', icon: 'SB', deck: 'L1B L2B L2 L3S L4S L4 R1C R3B R2N R3S R3 R5S' },
     whippet: { name: 'Whippet', short: 'Whippet', icon: 'SC', deck: 'L1C L2 L2C L3S L4S L4S R1N R2C R2B R3S R3 R5' },
     poodle: { name: 'Miniature Poodle', short: 'Poodle', icon: 'NB', deck: 'L1B L2N L2B L3N L3 L4 R1C R2N R2B R3N R3S R4' },
-    corgi: { name: 'Corgi', short: 'Corgi', icon: 'NC', deck: 'L1C L2N L2C L3N L3 L4 R1B R2N R2C R3N R3S R3' },
-    lab: { name: 'Labrador', short: 'Lab', icon: 'CB', deck: 'L1C L2B L2C L2 L3N L4 R1B R1C R2B R3 R3S R3' },
+    corgi: { name: 'Corgi', short: 'Corgi', icon: 'NC', deck: 'L1C L2N L2C L3N L3 L4 R1B R2N R2C R3N R3B R3' },
+    lab: { name: 'Labrador', short: 'Lab', icon: 'CB', deck: 'L1C L2B L2C L2 L3N L2 R1B R1C R2B R3 R3S R3' },
     cavapoo: { name: 'Cavapoo', short: 'Cavapoo', icon: 'SB', deck: 'L1B L2N L2B L3S L4S L3 R1 R2N R3B R3S R4S R3' },
   };
   // Always on sale for 1 Bond each, left or right, and never run out: one plain card for each trait
@@ -48,10 +48,10 @@
   };
   // The four races. Numbers are spaces of open ground.
   const COURSES = [
-    [5, 'jump', 4, 'jump', 4, 'tunnel', 5, 'weaves', 4, 'jump', 3, 'aframe', 4, 'jump', 4, 'jump', 4],
-    [4, 'jump', 3, 'tunnel', 4, 'jump', 3, 'weaves', 4, 'seesaw', 4, 'jump', 3, 'aframe', 4, 'jump', 2, 'jump', 4, 'tunnel', 3, 'jump', 3],
-    [4, 'jump', 2, 'jump', 3, 'aframe', 3, 'tunnel', 3, 'weaves12', 3, 'jump', 2, 'seesaw', 3, 'jump', 3, 'tunnel', 3, 'jump', 2, 'aframe', 3, 'jump', 2, 'jump', 3],
-    [3, 'jump', 1, 'jump', 2, 'seesaw', 2, 'weaves', 3, 'tunnel', 2, 'jump', 2, 'aframe', 2, 'jump', 1, 'jump', 2, 'weaves12', 2, 'jump', 2, 'tunnel', 2, 'seesaw', 2, 'jump', 1, 'aframe', 2, 'jump', 1, 'jump', 3],
+    [5, 'jump', 4, 'jump', 4, 'tunnel', 5, 'weaves', 4, 'jump', 3, 'aframe', 4, 'jump', 6, 'jump', 4, 'jump', 4],
+    [4, 'jump', 3, 'tunnel', 4, 'jump', 3, 'weaves', 4, 'seesaw', 4, 'jump', 3, 'aframe', 4, 'jump', 2, 'jump', 4, 'tunnel', 3, 'jump', 6, 'jump', 3],
+    [4, 'jump', 2, 'jump', 3, 'aframe', 3, 'tunnel', 3, 'weaves12', 3, 'jump', 2, 'seesaw', 3, 'jump', 2, 'jump', 5, 'tunnel', 3, 'jump', 2, 'aframe', 3, 'jump', 2, 'jump', 3],
+    [3, 'jump', 1, 'jump', 2, 'seesaw', 2, 'weaves', 3, 'tunnel', 2, 'jump', 2, 'aframe', 2, 'jump', 1, 'jump', 4, 'weaves12', 2, 'jump', 2, 'tunnel', 2, 'seesaw', 2, 'jump', 1, 'aframe', 2, 'jump', 1, 'jump', 5, 'jump', 3],
   ];
   const COLS = 9;
   function build(course) {

@@ -68,7 +68,7 @@
     const still = `<svg class="land" viewBox="0 0 ${w} ${h}" role="img" aria-label="The course">${s}</svg>`;
     if (!dogs) return still;
     // the racers: each dog's own face in a coloured ring, yours last so it is on top
-    return `<div class="ring">${still}<svg class="racers" viewBox="0 0 ${w} ${h}" aria-hidden="true"><defs><clipPath id="face"><circle r="36"/></clipPath></defs>${[...dogs.keys()].sort((a, b) => (a === mine) - (b === mine)).map(i => `<g id="dog${i}" class="dog">${i !== mine ? '' : '<circle r="50" fill="#fff"/>'}<circle r="${i !== mine ? 41 : 45}" fill="${dogs[i].col}"/><circle r="36" fill="${i !== mine ? '#fff' : '#fff3c4'}"/><image href="heads/${dogs[i].kind}.webp" x="-41" y="-38" width="82" height="82" clip-path="url(#face)"/></g>`).join('')}<g id="front"></g></svg></div>`;
+    return `<div class="ring" style="--wide:${(w / h).toFixed(3)}">${still}<svg class="racers" viewBox="0 0 ${w} ${h}" aria-hidden="true"><defs><clipPath id="face"><circle r="36"/></clipPath></defs>${[...dogs.keys()].sort((a, b) => (a === mine) - (b === mine)).map(i => `<g id="dog${i}" class="dog">${i !== mine ? '' : '<circle r="50" fill="#fff"/>'}<circle r="${i !== mine ? 41 : 45}" fill="${dogs[i].col}"/><circle r="36" fill="${i !== mine ? '#fff' : '#fff3c4'}"/><image href="heads/${dogs[i].kind}.webp" x="-41" y="-38" width="82" height="82" clip-path="url(#face)"/></g>`).join('')}<g id="front"></g></svg></div>`;
   }
   // The next few spaces, straightened out and larger, counted from your dog
   function ahead(look, C, N, d, col, n = 5) {
