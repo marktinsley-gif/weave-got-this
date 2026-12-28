@@ -33,7 +33,7 @@
 <script>
 {
 const A = Agility, { COLS, DOGS } = A, $ = id => document.getElementById(id), KEY = 'dog-agility-four-dogs', look = 'sketch', { layout, board, point, ahead: lookAhead } = Looks, ICON = Art.ICONS;
-const glyph = Art.icon, tag = k => `<span class="ic ${k}">${glyph(k)} ${ICON[k][0]}</span>`;
+const glyph = Art.icon, tag = (k, text = ICON[k][0]) => `<span class="ic ${k}">${glyph(k)} ${text}</span>`;
 let PACK = [{ name: 'You', col: '#e0281f' }, { name: 'Bess', col: '#2b63d1' }, { name: 'Fly', col: '#8f3fb5' }, { name: 'Moss', col: '#2b2b2f' }, { name: 'Tig', col: '#f07f13' }, { name: 'Zip', col: '#0f9aa0' }];
 const ABOUT = {
   jack: 'Quick and nippy. Darts through the weaves, but is easily wound up and slow to learn.',
@@ -278,7 +278,7 @@ function draw(move = true) {
   $('next').innerHTML = (A.done(me) ? '' : lookAhead(look, A.CELLS[me.course], N, me, PACK[seat].col)) + `<span>${esc(named(nextText(me)))}</span>`;
   const stuck = A.stuck(me, N), can = A.canStop(me, N), left = Math.max(0, N.minPlay - me.n), ex = me.hand.filter(c => c.x).length;
   showTip({ play: going && !busy && !drop && !asking, shop: shop && !busy, drop: going && !busy && !!drop });
-  $('played').innerHTML = `${going ? 'This go ' : ''}${cards.map(c => `<span class="${c.side}">${c.side}${c.v}</span>`).join('')}${me.wait ? '' : '<span></span>'.repeat(going ? left : 0)}${me.bond ? tag('B').replace('Bond', 'Bond ' + me.bond) : ''}${me.boost ? tag('S').replace('Speed', `next card +${me.boost}`) : ''}${me.zoom ? tag('S').replace('Speed', `every card +${me.zoom}`) : ''}${me.free ? `<span class="ic C">${times(me.free, 'free extra')}</span>` : ''}`;
+  $('played').innerHTML = `${going ? 'This go ' : ''}${cards.map(c => `<span class="${c.side}">${c.side}${c.v}</span>`).join('')}${me.wait ? '' : '<span></span>'.repeat(going ? left : 0)}${me.boost ? tag('S', `next card +${me.boost}`) : ''}${me.zoom ? tag('S', `every card +${me.zoom}`) : ''}${me.free ? `<span class="ic C">${times(me.free, 'free extra')}</span>` : ''}${going && N.buying === 'on' ? `<span class="ic B sofar">${glyph('B')} Bond <b>${me.bond}</b></span>` : ''}`; // always there during your go, so you can see it grow
   $('hand').hidden = shop;
   $('hand').innerHTML = me.hand.map(c => {
     const out = drop && drop.includes(c.id), no = drop ? out : going && !A.fits(me, c, N);
