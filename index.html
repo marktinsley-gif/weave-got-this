@@ -28,8 +28,8 @@
 <div id="rules" hidden></div><dialog id="rulesbox" aria-labelledby="ru-head"></dialog>
 <div class="info" id="info"><section id="change"><h2>Change the rules</h2><p>Changing one starts a new season with the same dog.</p><div id="nums"></div></section></div>
 <section id="maps"><h2>The four courses</h2><div id="courses"></div></section>
-</main></div>
-<script src="vendor/peerjs.min.js"></script><script src="engine.js"></script><script src="flow.js"></script><script src="net.js"></script><script src="table.js"></script><script src="update.js"></script><script src="art.js"></script><script src="cards.js"></script><script src="scene.js"></script><script src="course.js"></script><script src="rules.js"></script><script src="tour.js"></script>
+</main><dialog id="installbox" aria-labelledby="in-h"></dialog></div>
+<script src="vendor/peerjs.min.js"></script><script src="engine.js"></script><script src="flow.js"></script><script src="net.js"></script><script src="table.js"></script><script src="update.js"></script><script src="art.js"></script><script src="cards.js"></script><script src="scene.js"></script><script src="course.js"></script><script src="rules.js"></script><script src="tour.js"></script><script src="picture.js"></script><script src="install.js"></script>
 <script>
 {
 const A = Agility, { COLS, DOGS } = A, $ = id => document.getElementById(id), KEY = 'dog-agility-four-dogs', look = 'sketch', { layout, board, point, ahead: lookAhead } = Looks, ICON = Art.ICONS;
@@ -69,14 +69,14 @@ function view() {
   if ($('rulesbox').open) $('rulesbox').close();
   $('tally').hidden = v !== 'season'; $('title').textContent = $('small').textContent = TITLE; $('hero').innerHTML = v === 'home' ? hero() : '';
   const live = !T && S && !(S.over && S.race === 3), kept = savedTable(), b = (to, t, small = '', main = '') => `<button ${main && 'class="main"'} data-go="${to}">${t}${small && `<small>${small}</small>`}</button>`;
-  $('menu').innerHTML = (T ? b(S ? 'season' : 'table', S ? 'Back to the race' : 'Back to the table', `Table ${T.code}`, 1) + b('leave', !closing ? T.role === 'host' ? 'Close the table' : 'Leave the table' : 'Close it for everyone?') : (kept ? b('reopen', 'Carry on with friends', `Table ${kept.code}`, 1) : '') + (live ? b('season', 'Continue', `${esc(dogName())}, race ${S.race + 1} of 4`, !kept) : '') + b('new', 'New season', '', !live && !kept) + (canPlayOnline ? b('friends', 'Play with friends') : '')) + b('rules', 'How to play');
+  $('menu').innerHTML = (T ? b(S ? 'season' : 'table', S ? 'Back to the race' : 'Back to the table', `Table ${T.code}`, 1) + b('leave', !closing ? T.role === 'host' ? 'Close the table' : 'Leave the table' : 'Close it for everyone?') : (kept ? b('reopen', 'Carry on with friends', `Table ${kept.code}`, 1) : '') + (live ? b('season', 'Continue', `${esc(dogName())}, race ${S.race + 1} of 4`, !kept) : '') + b('new', 'New season', '', !live && !kept) + (canPlayOnline ? b('friends', 'Play with friends') : '')) + b('rules', 'How to play') + (Install.installed() ? '' : '<button id="install" data-go="install">Install as an app</button>');
   $('sethead').textContent = { solo: 'Who’s running?', host: 'Open a table for friends', join: invited ? `Join table ${invited}` : 'Join a table', edit: 'Change your names or breed' }[setFor];
   $('start').textContent = { solo: 'Start the season', host: 'Open the table', join: 'Join the table', edit: 'Save' }[setFor]; $('start').disabled = false;
   $('myname').value = P.me; $('dogname').value = P.dog; $('oops').textContent = live && setFor === 'solo' ? `Starting replaces ${dogName()}’s season, now at race ${S.race + 1} of 4.` : '';
   if (v !== 'season' && $('replay').open) $('replay').close(); if (v !== 'season' && $('results').open) $('results').close();
   if (page === 'setup') kinds(); if (page === 'friends') friends(); if (v === 'season') draw(); scrollTo(0, 0);
 }
-$('menu').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.go === 'new') setFor = 'solo'; if (b.dataset.go === 'leave') return askLeave(view); closing = false; b.dataset.go === 'reopen' ? reopen() : go(b.dataset.go); };
+$('menu').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.go === 'new') setFor = 'solo'; if (b.dataset.go === 'leave') return askLeave(view); if (b.dataset.go === 'install') return Install.start(); closing = false; b.dataset.go === 'reopen' ? reopen() : go(b.dataset.go); };
 $('home2').onclick = () => go('home');
 $('myname').oninput = e => { P.me = e.target.value; $('oops').textContent = ''; saveP(); }; $('dogname').oninput = e => { P.dog = e.target.value; $('oops').textContent = ''; saveP(); };
 $('idea').onclick = () => { const o = IDEAS.filter(n => n !== P.dog); P.dog = $('dogname').value = o[Math.floor(Math.random() * o.length)]; saveP(); };
@@ -349,9 +349,24 @@ function finale() {
   const cap = x => `<li class="${x.i === seat ? 'me' : ''}"><b>${PACK[x.i].name}</b><span>${nth(x.n)}, ${times(S.pts[x.i], 'point')}</span></li>`;
   const line = mine === 1 ? `Well done, ${esc(S.names.me)}!` : `${pair()} finish ${nth(mine)} with ${times(S.pts[seat], 'point')}.`;
   box.className = 'finale';
-  box.innerHTML = `<h2 id="rhead">${and(firsts.map(x => PACK[x.i].name))} ${firsts.length > 1 ? 'share' : 'wins'} the season!</h2><p>${line}${extra.length ? ` ${and(extra.map(x => PACK[x.i].name))} also finished ${nth(extra[0].n)}.` : ''}</p><div class="pic1">${Scene.draw('podium', a.kind, [a, b, c].map(x => [x.kind, x.n]))}</div><ol>${[b, a, c].map(cap).join('')}</ol><div class="bt"><button id="back">Final standings</button><button class="go" id="on">${T ? 'Back to the table' : 'New season'}</button></div>`;
-  $('back').onclick = () => results('season'); $('on').onclick = startNextRace;
+  box.innerHTML = `<h2 id="rhead">${and(firsts.map(x => PACK[x.i].name))} ${firsts.length > 1 ? 'share' : 'wins'} the season!</h2><p>${line}${extra.length ? ` ${and(extra.map(x => PACK[x.i].name))} also finished ${nth(extra[0].n)}.` : ''}</p><div class="pic1">${Scene.draw('podium', a.kind, [a, b, c].map(x => [x.kind, x.n]))}</div><ol>${[b, a, c].map(cap).join('')}</ol><div class="bt"><button id="back">Final standings</button><button class="go" id="on">${T ? 'Back to the table' : 'New season'}</button><button id="share">Share the standings</button></div><p id="shared" role="status"></p>`;
+  $('back').onclick = () => results('season'); $('on').onclick = startNextRace; $('share').onclick = shareStandings; standingsPicture().catch(() => {}); // drawn now, so that it is ready when the button is pressed
   if (!box.open) box.showModal(); box.scrollTop = 0; $('on').focus({ preventScroll: true });
+}
+// The final standings as a picture, drawn once for each season
+let drawn = null;
+function standingsPicture() {
+  if (drawn && drawn.is === raceKey()) return drawn.blob;
+  const twin = (s, i) => S.seats.some((o, k) => k !== i && o.dog.toLowerCase() === s.dog.toLowerCase());
+  const dogs = S.seats.map((s, i) => ({ i, name: s.dog + (s.bot && twin(s, i) ? ' (computer)' : ''), who: s.bot ? '' : `with ${s.me}`, kind: s.kind, col: COLS6[i], n: placed(S.pts, i), pts: S.pts[i], races: S.history.map(h => h[i]) })).sort((a, b) => a.n - b.n || a.i - b.i);
+  drawn = { is: raceKey(), blob: Picture.draw(dogs, `${winners()} the season!`) }; drawn.blob.catch(() => { drawn = null; }); return drawn.blob;
+}
+const winners = () => { const l = S.seats.filter((s, i) => placed(S.pts, i) === 1).map(s => s.dog); return l.length > 1 ? `${l.slice(0, -1).join(', ')} and ${l[l.length - 1]} share` : `${l[0]} wins`; };
+async function shareStandings() {
+  const say = t => { if ($('shared')) $('shared').textContent = t; }, text = `${winners()} our season of ${TITLE}! Race your own dog: https://marktinsley-gif.github.io/weave-got-this/`;
+  $('share').disabled = true; say('');
+  try { if (await Picture.share(await standingsPicture(), text) === 'saved') say('Picture saved to your downloads.'); } catch (e) { say('The picture could not be made. Check your internet connection and try again.'); }
+  if ($('share')) $('share').disabled = false;
 }
 $('results').onclose = () => { if (S && S.over) { seen = raceKey(); try { localStorage.setItem(KEY + '-seen', seen); } catch (e) {} } };
 
@@ -528,6 +543,7 @@ function boot() {
   if (code) { invited = code; setFor = 'join'; if (stored('-seat-' + code) && P.me && P.dog) return joinTable(code); history.replaceState(null, '', location.pathname + location.search + '#new'); }
   view();
 }
+Install.onChange(() => { if (!$('home').hidden) view(); });
 drawInfo();
 $('speed').value = String(speed); if (!$('speed').value) $('speed').value = '1';
 $('speed').onchange = e => { speed = +e.target.value; try { localStorage.setItem(KEY + '-speed', speed); } catch (e) {} };
