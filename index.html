@@ -560,19 +560,32 @@ function friends() {
     return;
   }
   const host = T.role === 'host', n = T.people.length;
-  box.innerHTML = `<h2>Table ${T.code}</h2>${T.status === 'on' ? '' : '<p class="bad" role="status">The connection to the table was lost. Trying again…</p>'}${host ? `<p>Send your friends the link. They can also type the code <b>${T.code}</b>.</p><button class="big" id="invite">${navigator.share ? 'Share the link' : 'Copy the link'}</button><p id="copied" role="status"></p>` : ''}
+  box.innerHTML = `<h2>Table ${T.code}</h2>${T.status === 'on' ? '' : '<p class="bad" role="status">The connection to the table was lost. Trying again…</p>'}${host ? `<p>Send your friends the link. They can also type the code <b>${T.code}</b>.</p><button class="big" id="invite">${navigator.share ? 'Invite your friends' : 'Copy the link'}</button>${navigator.share ? '<button id="copy">Copy the link</button>' : ''}<p id="copied" role="status"></p>` : ''}
     <ul class="seats">${T.people.map((p, i) => `<li>${kind(p)}<span><b>${esc(p.dog)}</b><small>${DOGS[p.kind].name}, with ${esc(p.me)}${i === T.you ? ' (you)' : i ? '' : ', the host'}</small></span></li>`).join('')}${'<li class="free"><span>Computer dog, unless a friend joins</span></li>'.repeat(Table.MAX - n)}</ul>
     ${T.plan ? `<h3>${seasonName(T.plan)}</h3><div class="maps">${maps(T.plan)}</div>` : ''}
     <p>${host ? n > 1 ? '' : 'Waiting for your first friend to join.' : `${esc(T.people[0].me)} starts the season when everyone is here.`}</p>
     <div class="bt"><button id="edit">Change my names${host ? ', breed or courses' : ' or breed'}</button>${host ? `<button class="go" id="begin" ${n > 1 ? '' : 'disabled'}>Start the season</button>` : ''}</div><button id="leave">${host ? closing ? 'Close it for everyone?' : 'Close the table' : 'Leave the table'}</button>`;
   $('edit').onclick = () => { setFor = 'edit'; P = { ...P, ...T.people[T.you] }; saveP(); go('new'); };
   $('leave').onclick = () => askLeave(friends);
-  if (host) { $('begin').onclick = () => T.start(); $('invite').onclick = share; }
+  if (host) { $('begin').onclick = () => T.start(); $('invite').onclick = share; if ($('copy')) $('copy').onclick = copyLink; invitePicture().catch(() => {}); } // drawn now, so that it is ready when the button is pressed
+}
+// The invitation as a picture, drawn again only when the host's names, breed or table change. iPhones often drop the message sent with a picture, so there
+// only the link goes, and the app it is sent to shows the picture from this page's og:image.
+let card = null;
+const sendsPictures = () => !!navigator.canShare && Install.device() !== 'iphone' && navigator.canShare({ files: [new File([''], 'x.jpg', { type: 'image/jpeg' })] });
+const inviteText = () => `Come and race your dog against mine in ${TITLE}. This link takes you straight to my table: ${invite()}`;
+async function invitePicture() {
+  if (!sendsPictures()) return null;
+  const { me, dog, kind } = T.people[0], is = [me, dog, kind, T.code].join('|'); if (card && card.is === is) return card.blob;
+  const mine = card = { is, blob: Picture.invite({ me, dog, kind }, T.code, (location.host + location.pathname).replace(/\/(index\.html)?$/, '')) }; mine.blob.catch(() => { if (card === mine) card = null; }); return mine.blob;
 }
 async function share() {
-  const text = `Come and race your dog against mine in ${TITLE}. This link takes you straight to my table: ${invite()}`;
-  if (navigator.share) try { return await navigator.share({ text }); } catch (e) { if (e.name === 'AbortError') return; }
-  try { await navigator.clipboard.writeText(text); $('copied').textContent = 'Copied. Paste it into a message to your friends.'; }
+  if (!navigator.share) return copyLink();
+  const text = inviteText(), picture = await invitePicture().catch(() => null), data = picture ? { files: [new File([picture], 'weave-got-this-invitation.jpg', { type: 'image/jpeg' })], text } : { text };
+  try { await navigator.share(data); } catch (e) { if (e.name !== 'AbortError') copyLink(); }
+}
+async function copyLink() {
+  try { await navigator.clipboard.writeText(inviteText()); $('copied').textContent = 'Copied. Paste it into a message to your friends.'; }
   catch (e) { $('copied').innerHTML = `Copy this link: <input readonly value="${esc(invite())}">`; $('copied').firstElementChild.select(); }
 }
 function boot() {

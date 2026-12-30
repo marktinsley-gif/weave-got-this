@@ -1,4 +1,4 @@
-// The final standings as a picture to share: the winners wearing their rosettes, then all six dogs with their places and points.
+// Pictures to share: an invitation to a table, and the final standings with the winners wearing their rosettes.
 (function (root) {
   const W = 1080, M = 56, INK = '#2f2b2c', SOFT = '#67605f', ROW = 112, SHOW = [175, 20, 950, 545]; // SHOW is the part of the home picture used
   const HEAD = 'Fraunces, Georgia, serif', BODY = '"Nunito Sans", system-ui, sans-serif', METALS = ['gold', 'silver', 'bronze'];
@@ -15,23 +15,39 @@
     c.font = `650 ${74 * k}px ${HEAD}`; c.fillStyle = INK; c.textAlign = 'center'; c.fillText(n, x, y + 137 * k);
   }
 
+  // A framed scene across the page: the drawing, then its dogs and rosettes one by one, in the order they stand. show is the part of the scene used, places the rosettes' numbers.
+  async function scenery(c, html, show, top, h, places) {
+    const svg = parse(html), parts = [...svg.children].filter(e => e.matches('image,svg')), num = (e, a) => +e.getAttribute(a), w = W - 2 * M, k = w / show[2];
+    parts.forEach(e => e.remove()); svg.setAttribute('viewBox', show.join(' '));
+    c.save(); c.beginPath(); c.roundRect(M, top, w, h, 22); c.clip(); c.drawImage(await drawing(svg, w, h), M, top, w, h);
+    let i = 0; for (const e of parts) {
+      const x = M + (num(e, 'x') - show[0]) * k, y = top + (num(e, 'y') - show[1]) * k, pw = num(e, 'width') * k, ph = num(e, 'height') * k;
+      if (e.matches('image')) c.drawImage(await load(e.getAttribute('href')), x, y, pw, ph); else await rosette(c, places[i++], x + pw / 2, y, ph);
+    }
+    c.restore(); c.strokeStyle = INK; c.lineWidth = 3; c.beginPath(); c.roundRect(M, top, w, h, 22); c.stroke();
+  }
+  const fonts = () => Promise.all([`650 80px ${HEAD}`, `400 28px ${BODY}`, `800 28px ${BODY}`].map(f => document.fonts.load(f).catch(() => {})));
+  const jpeg = can => new Promise((ok, no) => can.toBlob(b => b ? ok(b) : no(new Error('No picture')), 'image/jpeg', .92));
+
+  // An invitation to a table: host is { me, dog, kind }. The code and address are on the picture too, because some apps drop the message sent with it.
+  async function invite(host, code, address, solo) {
+    await fonts(); const can = document.createElement('canvas'), c = can.getContext('2d'); can.width = W; can.height = 1000;
+    c.fillStyle = '#fff'; c.fillRect(0, 0, W, 1000); c.textAlign = 'center'; c.fillStyle = SOFT; c.font = `650 44px ${HEAD}`; c.fillText('Weave Got This', W / 2, 82);
+    let size = 104; const head = `Can you beat ${host.dog}?`; do c.font = `650 ${size -= 4}px ${HEAD}`; while (c.measureText(head).width > W - 2 * M); c.fillStyle = INK; c.fillText(head, W / 2, 192);
+    const show = solo ? [170, 0, 960, 560] : SHOW, h = Math.round((W - 2 * M) * show[3] / show[2]); await scenery(c, Scene.draw(solo ? 'invite' : 'podium', host.kind), show, 236, h, [1, 2, 3].map(n => [2, 3, 1][n - 1]));
+    c.fillStyle = INK; c.font = `800 42px ${BODY}`; c.fillText(`Join ${host.me}’s table: ${code}`, W / 2, 236 + h + 92); c.fillStyle = SOFT; c.font = `400 34px ${BODY}`; c.fillText(address, W / 2, 236 + h + 148);
+    return jpeg(can);
+  }
+
   // dogs, best first: [{ name, who, kind, col, n (place), pts, races: [places] }]; title: the winner, in words
   async function draw(dogs, title) {
-    await Promise.all([`650 80px ${HEAD}`, `400 28px ${BODY}`, `800 28px ${BODY}`].map(f => document.fonts.load(f).catch(() => {})));
+    await fonts();
     const can = document.createElement('canvas'), c = can.getContext('2d'), HF = `650 78px ${HEAD}`; c.font = HF; const lines = wrap(c, title, W - 2 * M);
     const sceneTop = 118 + lines.length * 84, sceneH = Math.round((W - 2 * M) * SHOW[3] / SHOW[2]), top = sceneTop + sceneH + 72; can.width = W; can.height = top + dogs.length * ROW + 44;
     c.fillStyle = '#fff'; c.fillRect(0, 0, W, can.height); c.fillStyle = SOFT; c.textAlign = 'center'; c.font = `650 38px ${HEAD}`; c.fillText('Weave Got This', W / 2, 74);
     c.fillStyle = INK; c.font = HF; lines.forEach((t, i) => c.fillText(t, W / 2, 162 + i * 84));
 
-    // the scene, then its dogs and rosettes one by one, in the order they stand
-    const svg = parse(Scene.draw('podium', dogs[0].kind, dogs.slice(0, 3).map(d => [d.kind, d.n]))), parts = [...svg.children].filter(e => e.matches('image,svg')), num = (e, a) => +e.getAttribute(a), k = (W - 2 * M) / SHOW[2];
-    parts.forEach(e => e.remove()); svg.setAttribute('viewBox', SHOW.join(' '));
-    c.save(); c.beginPath(); c.roundRect(M, sceneTop, W - 2 * M, sceneH, 22); c.clip(); c.drawImage(await drawing(svg, W - 2 * M, sceneH), M, sceneTop, W - 2 * M, sceneH);
-    let i = 0; for (const e of parts) {
-      const x = M + (num(e, 'x') - SHOW[0]) * k, y = sceneTop + (num(e, 'y') - SHOW[1]) * k, w = num(e, 'width') * k, h = num(e, 'height') * k;
-      if (e.matches('image')) c.drawImage(await load(e.getAttribute('href')), x, y, w, h); else await rosette(c, [dogs[1], dogs[2], dogs[0]][i++].n, x + w / 2, y, h);
-    }
-    c.restore(); c.strokeStyle = INK; c.lineWidth = 3; c.beginPath(); c.roundRect(M, sceneTop, W - 2 * M, sceneH, 22); c.stroke();
+    await scenery(c, Scene.draw('podium', dogs[0].kind, dogs.slice(0, 3).map(d => [d.kind, d.n])), SHOW, sceneTop, sceneH, [dogs[1], dogs[2], dogs[0]].map(d => d.n));
 
     // the table
     // long seasons get narrower columns, with plain numbers
@@ -45,7 +61,7 @@
       c.textAlign = 'center'; c.font = `400 28px ${BODY}`; c.fillStyle = SOFT; d.races.forEach((n, r) => c.fillText(small ? n : nth(n), col(r), mid + 10));
       c.textAlign = 'right'; c.font = `650 46px ${HEAD}`; c.fillStyle = INK; c.fillText(d.pts, right, mid + 15);
     }
-    return new Promise((ok, no) => can.toBlob(b => b ? ok(b) : no(new Error('No picture')), 'image/jpeg', .92));
+    return jpeg(can);
   }
 
   // Shares the picture, or saves it where sharing pictures isn't possible. Resolves to 'shared', 'saved' or 'cancelled'.
@@ -54,5 +70,5 @@
     if (navigator.canShare && navigator.canShare({ files: [file] })) try { await navigator.share({ files: [file], text }); return 'shared'; } catch (e) { if (e.name === 'AbortError') return 'cancelled'; }
     const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: file.name }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); return 'saved';
   }
-  root.Picture = { draw, share };
+  root.Picture = { draw, invite, share };
 })(globalThis);

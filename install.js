@@ -37,5 +37,5 @@
   addEventListener('beforeinstallprompt', e => { e.preventDefault(); prompt = e; });
   addEventListener('appinstalled', () => { done = true; const box = document.getElementById('installbox'); if (box.open) box.close(); changed(); });
   // onChange is called when the button should go
-  root.Install = { installed, start, onChange: f => { changed = f; } };
+  root.Install = { installed, device, start, onChange: f => { changed = f; } };
 })(globalThis);

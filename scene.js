@@ -44,6 +44,7 @@
   const others = me => ['collie', 'jack', 'lab', 'corgi', 'whippet', 'poodle', 'cavapoo'].filter(k => k !== me);
   const METALS = ['gold', 'silver', 'bronze'];
   const SCENES = {
+    invite(me) { return svg(1300, 560, 'wide', 'Your dog in front of an A-frame, a tunnel and weave poles', grass(1300, 370, 200) + at(20, 396, .82, tunnel()) + at(380, 402, 1.02, aframe()) + at(960, 396, .95, weaves(5)) + dog(me, 650, 556, 440)); },
     pack(me) { const [a, b, c, d, e, f] = others(me), L = 'Seven dogs in front of an A-frame, weave poles and a jump';
       return svg(1300, 560, 'wide', L, grass(1300, 360, 210) + at(70, 392, .95, weaves()) + at(420, 398, 1.04, aframe()) + at(960, 398, .78, jump(300)) + dog(c, 150, 490, 285) + dog(e, 365, 480, 290) + dog(a, 960, 482, 290) + dog(f, 1160, 492, 285) + dog(d, 500, 538, 265) + dog(b, 805, 538, 265) + dog(me, 655, 546, 320))
         + svg(520, 560, 'tall', L, grass(520, 330, 240) + at(26, 340, .62, weaves(4)) + at(130, 350, .84, aframe()) + dog(c, 82, 432, 205) + dog(e, 235, 415, 205) + dog(a, 420, 428, 205) + dog(f, 62, 540, 195) + dog(d, 185, 548, 190) + dog(b, 452, 545, 190) + dog(me, 320, 552, 232)); },

@@ -16,7 +16,7 @@ server, such as `python3 -m http.server`.
 | `rules.js`, `rules.css` | The written rules. Change the words here when a rule changes |
 | `tour.js` | Tips during a new player's first race |
 | `update.js` | Loads a new release by itself, only on the start page |
-| `picture.js` | The final standings as a picture to share |
+| `picture.js` | Pictures to share: an invitation to a table, and the final standings |
 | `install.js` | The Install button on the start page, and the steps for each device |
 | `sim.mjs` | Test seasons between computer dogs: `node sim.mjs dogs 200`, or `node sim.mjs dogs 200 '{}' speed` for another set of courses |
 
