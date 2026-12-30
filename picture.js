@@ -30,11 +30,11 @@
   const jpeg = can => new Promise((ok, no) => can.toBlob(b => b ? ok(b) : no(new Error('No picture')), 'image/jpeg', .92));
 
   // An invitation to a table: host is { me, dog, kind }. The code and address are on the picture too, because some apps drop the message sent with it.
-  async function invite(host, code, address, solo) {
+  async function invite(host, code, address) {
     await fonts(); const can = document.createElement('canvas'), c = can.getContext('2d'); can.width = W; can.height = 1000;
     c.fillStyle = '#fff'; c.fillRect(0, 0, W, 1000); c.textAlign = 'center'; c.fillStyle = SOFT; c.font = `650 44px ${HEAD}`; c.fillText('Weave Got This', W / 2, 82);
     let size = 104; const head = `Can you beat ${host.dog}?`; do c.font = `650 ${size -= 4}px ${HEAD}`; while (c.measureText(head).width > W - 2 * M); c.fillStyle = INK; c.fillText(head, W / 2, 192);
-    const show = solo ? [170, 0, 960, 560] : SHOW, h = Math.round((W - 2 * M) * show[3] / show[2]); await scenery(c, Scene.draw(solo ? 'invite' : 'podium', host.kind), show, 236, h, [1, 2, 3].map(n => [2, 3, 1][n - 1]));
+    const show = [170, 0, 960, 560], h = Math.round((W - 2 * M) * show[3] / show[2]); await scenery(c, Scene.draw('invite', host.kind), show, 236, h);
     c.fillStyle = INK; c.font = `800 42px ${BODY}`; c.fillText(`Join ${host.me}’s table: ${code}`, W / 2, 236 + h + 92); c.fillStyle = SOFT; c.font = `400 34px ${BODY}`; c.fillText(address, W / 2, 236 + h + 148);
     return jpeg(can);
   }
