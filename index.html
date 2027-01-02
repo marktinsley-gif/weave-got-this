@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="game.css"><link rel="stylesheet" href="rules.css">
 </head><body>
 <div id="stage" class="da">
-<div id="home" hidden><h1 id="title"></h1><div id="hero"></div><div id="menu"></div></div>
+<div id="home" hidden><h1 id="title"></h1><div id="hero"></div><div id="menu"></div><a class="more-games" href="https://marktinsley-gif.github.io/board-games.html" target="_blank" rel="noopener"><b>Like this? Play my other games</b><span>More from Mark, who made Weave Got This <span aria-hidden="true">↗</span></span></a></div>
 <main id="main" hidden>
 <header><span><button id="home2">Home</button><b id="small"></b></span><span id="tally"></span><button id="openrules">Rules</button></header>
 <div id="friends" hidden></div>
@@ -354,6 +354,7 @@ function results(step) {
   if (season && S.race && speed && !still.matches) { const was = sorted(before), rows = [...box.querySelectorAll('li')], h = rows[1].offsetTop - rows[0].offsetTop;
     rows.forEach((e, k) => { const from = (was.indexOf(order[k]) - k) * h; if (from) e.animate([{ transform: `translateY(${from}px)` }, { transform: 'none' }], { duration: 700, delay: 450, easing: 'ease-in-out', fill: 'backwards' }); }); }
 }
+const MORE = document.querySelector('.more-games').outerHTML; // the start page's link to Mark's other games, shown again at the end of a season
 // The end of the season: a full screen with the first three dogs wearing their rosettes. Dogs level on points share a place.
 function finale() {
   const box = $('results'), all = S.dogs.map((d, i) => ({ i, kind: d.kind, n: placed(S.pts, i) })).sort((a, b) => a.n - b.n || a.i - b.i), [a, b, c] = all, mine = placed(S.pts, seat);
@@ -361,7 +362,7 @@ function finale() {
   const cap = x => `<li class="${x.i === seat ? 'me' : ''}"><b>${PACK[x.i].name}</b><span>${nth(x.n)}, ${times(S.pts[x.i], 'point')}</span></li>`;
   const line = mine === 1 ? `Well done, ${esc(S.names.me)}!` : `${pair()} finish ${nth(mine)} with ${times(S.pts[seat], 'point')}.`;
   box.className = 'finale';
-  box.innerHTML = `<h2 id="rhead">${and(firsts.map(x => PACK[x.i].name))} ${firsts.length > 1 ? 'share' : 'wins'} the season!</h2><p>${line}${extra.length ? ` ${and(extra.map(x => PACK[x.i].name))} also finished ${nth(extra[0].n)}.` : ''}</p><div class="pic1">${Scene.draw('podium', a.kind, [a, b, c].map(x => [x.kind, x.n]))}</div><ol>${[b, a, c].map(cap).join('')}</ol><div class="bt"><button id="back">Final standings</button><button class="go" id="on">${T ? 'Back to the table' : 'New season'}</button><button id="share">Share the standings</button></div><p id="shared" role="status"></p>`;
+  box.innerHTML = `<h2 id="rhead">${and(firsts.map(x => PACK[x.i].name))} ${firsts.length > 1 ? 'share' : 'wins'} the season!</h2><p>${line}${extra.length ? ` ${and(extra.map(x => PACK[x.i].name))} also finished ${nth(extra[0].n)}.` : ''}</p><div class="pic1">${Scene.draw('podium', a.kind, [a, b, c].map(x => [x.kind, x.n]))}</div><ol>${[b, a, c].map(cap).join('')}</ol><div class="bt"><button id="back">Final standings</button><button class="go" id="on">${T ? 'Back to the table' : 'New season'}</button><button id="share">Share the standings</button></div><p id="shared" role="status"></p>${MORE}`;
   $('back').onclick = () => results('season'); $('on').onclick = startNextRace; $('share').onclick = shareStandings; standingsPicture().catch(() => {}); // drawn now, so that it is ready when the button is pressed
   if (!box.open) box.showModal(); box.scrollTop = 0; $('on').focus({ preventScroll: true });
 }
