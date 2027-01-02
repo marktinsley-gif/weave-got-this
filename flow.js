@@ -69,6 +69,9 @@
     S.history.push(S.rank); S.over = true;
   }
   const running = (S, i) => !S.over && S.queue[0] === i && !S.shopq.includes(i);
+  // The count of games played (count.js). S.counted: 1 once its start has been counted, 2 once its end has, so that going back to a saved season counts nothing twice.
+  function countStart(S) { const people = S.seats.filter(s => !s.bot).length, n = S.plan.length; S.counted = 1; root.Count.start(people, S.seats.length - people, n + (n === 1 ? '-race' : '-races')); }
+  function countEnd(S) { if (S && S.counted === 1 && seasonOver(S)) { S.counted = 2; root.Count.end(); } }
   // What a player asks to do. Every request is checked here, so a wrong one changes nothing. Returns true if it was done.
   function act(S, i, a) {
     if (!S || !a || typeof a !== 'object' || !S.dogs[i] || S.over) return false;
@@ -136,5 +139,5 @@
     const names = NAMES.filter(n => !taken.includes(n.toLowerCase()));
     return [...people.map(({ me, dog, kind }) => ({ me, dog, kind, bot: false })), ...rest.slice(0, total - people.length).map((kind, i) => ({ me: '', dog: names[i], kind, bot: true }))];
   }
-  root.Flow = { newSeason, lastRace, seasonOver, resume, act, next, setAway, view, cleanView, cleanName, fill, running };
+  root.Flow = { newSeason, lastRace, seasonOver, resume, act, next, setAway, view, cleanView, cleanName, fill, running, countStart, countEnd };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

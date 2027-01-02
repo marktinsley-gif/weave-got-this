@@ -29,7 +29,7 @@
 <div class="info" id="info"><section id="change"><h2>Change the rules</h2><p>Changing one starts a new season with the same dog.</p><div id="nums"></div></section></div>
 <section id="maps"><h2>This season’s courses</h2><div id="courses"></div></section>
 </main><dialog id="coursebox" aria-labelledby="cb-h"></dialog><dialog id="installbox" aria-labelledby="in-h"></dialog></div>
-<script src="vendor/peerjs.min.js"></script><script src="engine.js"></script><script src="flow.js"></script><script src="net.js"></script><script src="table.js"></script><script src="update.js"></script><script src="art.js"></script><script src="cards.js"></script><script src="scene.js"></script><script src="course.js"></script><script src="rules.js"></script><script src="tour.js"></script><script src="picture.js"></script><script src="install.js"></script>
+<script src="vendor/peerjs.min.js"></script><script src="engine.js"></script><script src="flow.js"></script><script src="count.js"></script><script src="net.js"></script><script src="table.js"></script><script src="update.js"></script><script src="art.js"></script><script src="cards.js"></script><script src="scene.js"></script><script src="course.js"></script><script src="rules.js"></script><script src="tour.js"></script><script src="picture.js"></script><script src="install.js"></script>
 <script>
 {
 const A = Agility, { COLS, DOGS } = A, $ = id => document.getElementById(id), KEY = 'dog-agility-four-dogs', look = 'sketch', { layout, board, point, ahead: lookAhead } = Looks, ICON = Art.ICONS;
@@ -95,13 +95,13 @@ $('start').onclick = () => {
   const me = P.me.trim(), dog = P.dog.trim(), miss = !me ? 'myname' : !dog ? 'dogname' : '';
   if (miss) { $('oops').textContent = me ? 'Your dog needs a name first.' : 'Add your name first.'; return $(miss).focus(); }
   if (setFor === 'host') return openTable(); if (setFor === 'join') return joinTable(invited); if (setFor === 'edit') { T.rename(P, chosen()); return go('table'); }
-  newSeason(P.kind, { me, dog }, chosen()); go('season');
+  newSeason(P.kind, { me, dog }, chosen()); F.countStart(G); save(); go('season');
 };
 // G is the whole game when you play alone. S is what you may see of the game on screen, yours or a table's. T is your table of friends.
 let G = null, S = null, T = null, opening = false, seat = 0, asking = false, drop = null, note = '', sent = 0, run = 0;
 const F = Flow, canPlayOnline = typeof Peer === 'function' && !window.claude && window.top === window;
 const store = (k, v) => { try { v ? localStorage.setItem(KEY + k, JSON.stringify(v)) : localStorage.removeItem(KEY + k); } catch (e) {} }, stored = k => { try { return JSON.parse(localStorage.getItem(KEY + k)); } catch (e) { return null; } };
-const save = () => store('', G);
+const save = () => { F.countEnd(G); store('', G); };
 G = stored('');
 if (G && G.v === 5) try { // seasons saved before play with friends was added
   const { v, names, kinds, places, buying, mine, fresh, gained, ...o } = G, n = names || { me: 'You', dog: 'Your dog' };

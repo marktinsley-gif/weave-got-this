@@ -47,13 +47,13 @@
     list() { return this.people.map(({ me, dog, kind }) => ({ me, dog, kind })); }
     tell(i) { const p = this.people[i]; if (p.pid) this.net.send(p.pid, this.G ? { t: 'game', view: F.view(this.G, i) } : { t: 'lobby', people: this.list(), plan: this.plan, you: i }); }
     push() {
-      if (this.closed) return; this.keep({ code: this.code, at: Date.now(), people: this.people.map(({ pid, ...p }) => p), plan: this.plan, G: this.G });
+      if (this.closed) return; F.countEnd(this.G); this.keep({ code: this.code, at: Date.now(), people: this.people.map(({ pid, ...p }) => p), plan: this.plan, G: this.G });
       this.people.forEach((p, i) => i && this.tell(i));
       this.G ? this.show('game', F.view(this.G, 0)) : this.show('lobby');
     }
     act(a) { const ok = F.act(this.G, 0, a); if (ok) this.push(); return ok; }
     rename(p, plan) { if (this.G) return; this.plan = A.cleanPlan(plan) || this.plan; Object.assign(this.people[0], person(p), { kind: this.free(p.kind, this.people[0]) }); this.push(); }
-    start() { if (this.G || this.people.length < 2) return; this.G = F.newSeason(F.fill(this.people), A.NUMBERS, true, this.plan); this.push(); }
+    start() { if (this.G || this.people.length < 2) return; this.G = F.newSeason(F.fill(this.people), A.NUMBERS, true, this.plan); F.countStart(this.G); this.push(); }
     next() { if (this.G && F.next(this.G)) this.push(); }
     again() { this.G = null; this.timers.forEach(clearTimeout); this.timers.clear(); this.people = this.people.filter((p, i) => !i || p.pid); this.push(); } // the same friends, back at the table for a new season
     leave() { this.people.forEach((p, i) => i && p.pid && this.net.send(p.pid, { t: 'closed' })); this.closed = true; this.timers.forEach(clearTimeout); this.keep(null); this.net.close(); }
